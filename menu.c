@@ -6,8 +6,8 @@
 #include <math.h>
 
 
-#define LARGURA 1200 //Largura da tela
-#define ALTURA 800 //Altura da tela, na partida são 200 de HUD e 600 do jogo no meio
+#define LARGURA 1920 //Largura da tela
+#define ALTURA 1080 //Altura da tela
 #define TEMPO_AVISO 600 //Tempo que representa os segundos (divido por 60) entre cada aviso na tela de Controles
 
 //Função Musica:
@@ -180,6 +180,7 @@ void menu()
     Sound voltar = LoadSound("./sfx/voltar.mp3");
 
     SetRandomSeed(time(NULL));
+    ToggleFullscreen();
 
     while (fechar == 0)
 {
@@ -194,12 +195,12 @@ void menu()
         DrawRectangle(LARGURA / 2 - (MeasureText(nomeDoJogo, 80) / 2), ALTURA * 0.25 / 10, MeasureText(nomeDoJogo, 80), ALTURA / 10, BLUE);
         DrawText(nomeDoJogo, (LARGURA / 2) - (MeasureText(nomeDoJogo, 80) / 2), ALTURA * 0.25 / 10 , 80, WHITE);
         //Retangulos das opções
-        DrawRectangle(LARGURA / 8, ALTURA * 1.75 / 10, LARGURA * 6 / 8, ALTURA / 12, RED);
-        DrawRectangle(LARGURA / 8 , ALTURA * 3.25 / 10, LARGURA * 6 / 8, ALTURA / 12, RED);
-        DrawRectangle(LARGURA / 8, ALTURA * 4.75 / 10, LARGURA * 6 / 8, ALTURA / 12, RED);
-        DrawRectangle(LARGURA / 8, ALTURA * 6.25 / 10, LARGURA * 6 / 8, ALTURA / 12, RED);
-        DrawRectangle(LARGURA / 8, ALTURA * 7.75 / 10, LARGURA * 6 / 8, ALTURA / 12, RED);
-        DrawRectangle(LARGURA / 8, ALTURA * 9.25 / 10, LARGURA * 6 / 8, ALTURA / 12, RED);
+        DrawRectangle(LARGURA / 4, ALTURA * 1.75 / 10, LARGURA / 2, ALTURA / 12, RED);
+        DrawRectangle(LARGURA / 4 , ALTURA * 3.25 / 10, LARGURA / 2, ALTURA / 12, RED);
+        DrawRectangle(LARGURA / 4, ALTURA * 4.75 / 10, LARGURA / 2, ALTURA / 12, RED);
+        DrawRectangle(LARGURA / 4, ALTURA * 6.25 / 10, LARGURA / 2, ALTURA / 12, RED);
+        DrawRectangle(LARGURA / 4, ALTURA * 7.75 / 10, LARGURA / 2, ALTURA / 12, RED);
+        DrawRectangle(LARGURA / 4, ALTURA * 9.25 / 10, LARGURA / 2, ALTURA / 12, RED);
 
 
         //--------------------------------------------------------------------------------------
@@ -211,7 +212,7 @@ void menu()
             //Jogar
             //--------------------------------------------------------------------------------------
             case 1:
-                DrawRectangle(LARGURA / 8, ALTURA * 1.75 / 10, LARGURA * 6 / 8, ALTURA / 12, (Color){80, 3, 6, 255});
+                DrawRectangle(LARGURA / 4, ALTURA * 1.75 / 10, LARGURA / 2, ALTURA / 12, (Color){80, 3, 6, 255});
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
@@ -222,7 +223,7 @@ void menu()
              //Configurações
              //--------------------------------------------------------------------------------------
             case 2:
-                DrawRectangle(LARGURA / 8, ALTURA * 3.25 / 10, LARGURA * 6 / 8, ALTURA / 12, (Color){80, 3, 6, 255});
+                DrawRectangle(LARGURA / 4, ALTURA * 3.25 / 10, LARGURA / 2, ALTURA / 12, (Color){80, 3, 6, 255});
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
@@ -234,7 +235,7 @@ void menu()
             //Selecionar Skin
             //--------------------------------------------------------------------------------------
             case 3:
-                DrawRectangle(LARGURA / 8, ALTURA * 4.75 / 10, LARGURA * 6 / 8, ALTURA / 12, (Color){80, 3, 6, 255});
+                DrawRectangle(LARGURA / 4, ALTURA * 4.75 / 10, LARGURA / 2, ALTURA / 12, (Color){80, 3, 6, 255});
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
@@ -245,7 +246,7 @@ void menu()
             //Placar
             //--------------------------------------------------------------------------------------
             case 4:
-                DrawRectangle(LARGURA / 8, ALTURA * 6.25 / 10, LARGURA * 6 / 8, ALTURA / 12, (Color){80, 3, 6, 255});
+                DrawRectangle(LARGURA / 4, ALTURA * 6.25 / 10, LARGURA / 2, ALTURA / 12, (Color){80, 3, 6, 255});
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
@@ -256,7 +257,7 @@ void menu()
             //AAAA
             //--------------------------------------------------------------------------------------
             case 5:
-                DrawRectangle(LARGURA / 8, ALTURA * 7.75 / 10, LARGURA * 6 / 8, ALTURA / 12, (Color){80, 3, 6, 255});
+                DrawRectangle(LARGURA / 4, ALTURA * 7.75 / 10, LARGURA / 2, ALTURA / 12, (Color){80, 3, 6, 255});
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
@@ -267,7 +268,7 @@ void menu()
             //Sair
             //--------------------------------------------------------------------------------------
             case 6:
-                DrawRectangle(LARGURA / 8, ALTURA * 9.25 / 10, LARGURA * 6 / 8, ALTURA / 12, (Color){80, 3, 6, 255});
+                DrawRectangle(LARGURA / 4, ALTURA * 9.25 / 10, LARGURA / 2, ALTURA / 12, (Color){80, 3, 6, 255});
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(sair);
