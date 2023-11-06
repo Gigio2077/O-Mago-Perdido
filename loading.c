@@ -5,8 +5,6 @@
 #include <time.h>
 #include <math.h>
 
-typedef struct Mapa
-
 void Inicializar()
 {
     ;
