@@ -33,10 +33,16 @@
 		</Compiler>
 		<Unit filename="OMagoPerdido.cbp" />
 		<Unit filename="OMagoPerdido.layout" />
+		<Unit filename="loading.c">
+			<Option compilerVar="CC" />
+		</Unit>
 		<Unit filename="main.c">
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="menu.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="personagem.c">
 			<Option compilerVar="CC" />
 		</Unit>
 		<Extensions>
