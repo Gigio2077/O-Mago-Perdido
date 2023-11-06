@@ -7,6 +7,6 @@
 
 int main(void)
 {
-    menu();
+    Menu();
     return 0;
 }

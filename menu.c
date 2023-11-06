@@ -153,7 +153,7 @@ void Config(Music som, int *musica, Texture textura, Sound introducao, Sound sel
     }
 }
 
-void menu()
+void Menu()
 {
     int fechar = 0, musica = 1, opcao = 1, iniciou = 0;
     char nomeDoJogo[40] = {"Labirinto Magico"};
@@ -217,6 +217,7 @@ void menu()
                 {
                     PlaySound(selecionar);
                     PlaySound(novoJogo);
+                    Inicializar();
                 }
                 break;
              //--------------------------------------------------------------------------------------
