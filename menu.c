@@ -1,0 +1,299 @@
+#include "raylib.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <math.h>
+
+
+#define LARGURA 1200 //Largura da tela
+#define ALTURA 800 //Altura da tela, na partida são 200 de HUD e 600 do jogo no meio
+#define TEMPO_AVISO 600 //Tempo que representa os segundos (divido por 60) entre cada aviso na tela de Controles
+
+//Função Musica:
+//Dados uma musica e uma variavel que representa se o jogo está mutado, toca música caso o jogo não esteja mutado
+void Musica(Music som, int musica)
+{
+    if(musica == 1)//Caso a música não esteja mutada
+    {
+        PlayMusicStream(som);
+        UpdateMusicStream(som);
+    }
+}
+
+//Função Controles:
+//Mostra ao jogador a tela dos controles, enquanto toca um aviso para que o jogo continue a cada 10 segundos. Caso uma tecla seja apertada, retorna 1, avisando que a função já foi exibida uma vez
+int Controles(Music som, int musica, Texture textura, Sound introducao, Sound selecionar)
+{
+    int k = TEMPO_AVISO;//Começa em 600 para que  o audio seja tocado imeditamente
+    while(!(IsKeyPressed(KEY_W) || IsKeyPressed(KEY_A) || IsKeyPressed(KEY_S) || IsKeyPressed(KEY_D) || IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_Z) || IsKeyPressed(KEY_R) || IsKeyPressed(KEY_X) || IsKeyPressed(KEY_ESCAPE)))
+    {//Caso qualquer tecla dentre os controles seja pressionada sai do loop
+        if(k == TEMPO_AVISO) //Constante que vale 600 e representa que se passaram 60 segundos
+        {
+            PlaySound(introducao);
+            k = 0; //Reinicia o contador
+        }
+        k++; //Vai aumentando e contando o tempo da repetição
+        BeginDrawing();
+        Musica(som, musica);
+        DrawTexture(textura, 0, 0, RAYWHITE); //Desenha a imagem com os controles
+        EndDrawing();
+    }
+    PlaySound(selecionar);
+    EndDrawing();
+    return 1; //Retorna 1 para evitar que a tela de opções seja exibida mais de uma vez
+}
+
+//Função SelecionadorMenus
+//Serve para navegar um menu, alterando o valor de uma variável de opção baseado na tecla clicada com um limite maximo e começando por 1
+void SelecionadorMenus(int *opcao, int opcaoMax)
+{
+    if((IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) && *opcao > 1)
+    {
+        (*opcao)--;
+    }
+    else if((IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) && *opcao < opcaoMax)
+    {
+        (*opcao)++;
+    }
+}
+
+//Função config
+//Abre o menu de configurações, com as opções voltar, controles, dificuldade, mutar/desmutar, modo Deus e formatar
+void Config(Music som, int *musica, Texture textura, Sound introducao, Sound selecionar)
+{
+    int config = 1, opcaoConfig = 1, k;
+    EndDrawing();
+    while(config == 1)
+    {
+        BeginDrawing();
+        Musica(som, *musica);
+        ClearBackground(BLACK);
+		//Desenho dos retângulos das opções
+        DrawRectangle(LARGURA / 8, ALTURA * 1 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
+        DrawRectangle(LARGURA / 8 , ALTURA * 2.5 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
+        DrawRectangle(LARGURA / 8, ALTURA * 4 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
+        DrawRectangle(LARGURA / 8, ALTURA * 5.5 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
+        DrawRectangle(LARGURA / 8, ALTURA * 7 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
+        DrawRectangle(LARGURA / 8, ALTURA * 8.5 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
+        switch(opcaoConfig)
+        {//Para cada opção selecionada, é desenhado um retângulo por cima do primeiro mostrando qual está selecionada
+            case 1: //Opção voltar
+                DrawRectangle(LARGURA / 8, ALTURA * 1 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                if(IsKeyPressed(KEY_ENTER))
+                {
+                    PlaySound(selecionar);
+                    config = 0; //Quebra o laço e sai das configurações
+                }
+                break;
+            case 2://Opção controles
+                DrawRectangle(LARGURA / 8 , ALTURA * 2.5 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                if(IsKeyPressed(KEY_ENTER))
+                {
+                    if(IsKeyPressed(KEY_ENTER))
+                    {
+                        PlaySound(selecionar);
+                        EndDrawing();
+                        Controles(som, *musica, textura, introducao, selecionar); //Abre a tela de controles
+                    }
+                }
+                break;
+            case 3://Opção dificuldade
+                DrawRectangle(LARGURA / 8, ALTURA * 4 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                if(IsKeyPressed(KEY_ENTER))
+                {
+                    PlaySound(selecionar);
+                }
+                break;
+            case 4://Opção mutar/desmutar musica
+                DrawRectangle(LARGURA / 8, ALTURA * 5.5 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                if(IsKeyPressed(KEY_ENTER))
+                {
+                    PlaySound(selecionar);
+                    if(*musica == 1) //Caso o jogo esteja desmutado
+                    {
+                        *musica = 0; //Muta o jogo
+                    }
+                    else if(*musica == 0) //Caso o jogo esteja mutado
+                    {
+                        *musica = 1; //Desmuta o jogo
+                    }
+                }
+                break;
+            case 5: //Modo Deus
+                DrawRectangle(LARGURA / 8, ALTURA * 7 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                if(IsKeyPressed(KEY_ENTER))
+                {
+                    PlaySound(selecionar);
+                }
+                break;
+
+            case 6: //Formatar saves e placar
+                DrawRectangle(LARGURA / 8, ALTURA * 8.5 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                if(IsKeyPressed(KEY_ENTER))
+                {
+                    PlaySound(selecionar);
+                }
+                break;
+        }
+		//Textos das opções
+        DrawText("Voltar", LARGURA / 2 - (MeasureText("Voltar", 60) / 2), ALTURA * 1 / 10, 60, WHITE);
+        DrawText("Controles", LARGURA / 2 - (MeasureText("Controles", 60) / 2), ALTURA * 2.5 / 10, 60, WHITE);
+        DrawText("Dificuldade", LARGURA / 2 - (MeasureText("Dificuldade", 60) / 2), ALTURA * 4 / 10, 60, WHITE);
+        DrawText("Mutar/Desmutar Musica", LARGURA / 2 - (MeasureText("Mutar/Desmutar Musica", 60) / 2), ALTURA * 5.5 / 10, 60, WHITE);
+        DrawText("Modo Deus", LARGURA / 2 - (MeasureText("Modo Deus", 60) / 2), ALTURA * 7 / 10, 60, WHITE);
+        DrawText("Formatar Saves e Placar", LARGURA / 2 - (MeasureText("Formatar Saves e Placar", 60) / 2), ALTURA * 8.5 / 10, 60, WHITE);
+        DrawText("Aviso! Mudar a dificuldade reinicia o mapa!", LARGURA / 2 - (MeasureText("Aviso! Mudar a dificuldade reinicia o mapa!", 30) / 2), ALTURA * 9.5 / 10, 30, RED);
+        if(IsKeyPressed(KEY_ESCAPE))
+        {
+            config = 1; //Quebra o laço ao apertar esc
+        }
+        SelecionadorMenus(&opcaoConfig, 6); //Permite a seleção das opções com WASD ou as setas
+        EndDrawing();
+    }
+}
+
+void menu()
+{
+    int fechar = 0, musica = 1, opcao = 1, iniciou = 0;
+    char nomeDoJogo[40] = {"Labirinto Magico"};
+
+    InitWindow(LARGURA, ALTURA, nomeDoJogo);//Inicializa janela, com certo tamanho e título
+    InitAudioDevice();//Inicia dispostivi de som
+    SetTargetFPS(60);// Ajusta a execução do jogo para 60 frames por segundo
+
+	//Carregando texturas
+	Texture fundo;
+    Texture controles = LoadTexture("./images/controles.png");
+	//Carregando musicas
+    Music crumbling_castle = LoadMusicStream("./music/crumbling_castle.mp3");
+    Music intrasport = LoadMusicStream("./music/intrasport.mp3");
+	//Carregando efeitos sonoros
+    Sound selecionar = LoadSound("./sfx/selecionar.mp3");
+    Sound introducao = LoadSound("./sfx/introdução.mp3");
+    Sound novoJogo = LoadSound("./sfx/novoJogo.mp3");
+    Sound continuar = LoadSound("./sfx/continuar.mp3");
+    Sound config = LoadSound("./sfx/config.mp3");
+    Sound skins = LoadSound("./sfx/skins.mp3");
+    Sound placar = LoadSound("./sfx/placar.mp3");
+    Sound sair = LoadSound("./sfx/sair.mp3");
+    Sound voltar = LoadSound("./sfx/voltar.mp3");
+
+    SetRandomSeed(time(NULL));
+
+    while (fechar == 0)
+{
+
+        if(iniciou == 0) //Tela de controles, exibida uma única vez ao iniciar o jogo
+        {
+            iniciou = Controles(intrasport, musica, controles, introducao, selecionar);
+        }
+        BeginDrawing();
+        ClearBackground(BLACK);
+		//Titulo
+        DrawRectangle(LARGURA / 2 - (MeasureText(nomeDoJogo, 80) / 2), ALTURA * 0.25 / 10, MeasureText(nomeDoJogo, 80), ALTURA / 10, BLUE);
+        DrawText(nomeDoJogo, (LARGURA / 2) - (MeasureText(nomeDoJogo, 80) / 2), ALTURA * 0.25 / 10 , 80, WHITE);
+        //Retangulos das opções
+        DrawRectangle(LARGURA / 8, ALTURA * 1.75 / 10, LARGURA * 6 / 8, ALTURA / 12, RED);
+        DrawRectangle(LARGURA / 8 , ALTURA * 3.25 / 10, LARGURA * 6 / 8, ALTURA / 12, RED);
+        DrawRectangle(LARGURA / 8, ALTURA * 4.75 / 10, LARGURA * 6 / 8, ALTURA / 12, RED);
+        DrawRectangle(LARGURA / 8, ALTURA * 6.25 / 10, LARGURA * 6 / 8, ALTURA / 12, RED);
+        DrawRectangle(LARGURA / 8, ALTURA * 7.75 / 10, LARGURA * 6 / 8, ALTURA / 12, RED);
+        DrawRectangle(LARGURA / 8, ALTURA * 9.25 / 10, LARGURA * 6 / 8, ALTURA / 12, RED);
+
+
+        //--------------------------------------------------------------------------------------
+        //Opcções do Menu Principal
+        //--------------------------------------------------------------------------------------
+        switch(opcao) //Retangulos são desenhados por cima dos originais pra mostrar a opção selecionada
+        {
+            //--------------------------------------------------------------------------------------
+            //Jogar
+            //--------------------------------------------------------------------------------------
+            case 1:
+                DrawRectangle(LARGURA / 8, ALTURA * 1.75 / 10, LARGURA * 6 / 8, ALTURA / 12, (Color){80, 3, 6, 255});
+                if(IsKeyPressed(KEY_ENTER))
+                {
+                    PlaySound(selecionar);
+                    PlaySound(novoJogo);
+                }
+                break;
+             //--------------------------------------------------------------------------------------
+             //Configurações
+             //--------------------------------------------------------------------------------------
+            case 2:
+                DrawRectangle(LARGURA / 8, ALTURA * 3.25 / 10, LARGURA * 6 / 8, ALTURA / 12, (Color){80, 3, 6, 255});
+                if(IsKeyPressed(KEY_ENTER))
+                {
+                    PlaySound(selecionar);
+                    PlaySound(config);
+                    Config(intrasport, &musica, controles, introducao, selecionar); //Abre o menu de configurações
+                }
+                break;
+			//--------------------------------------------------------------------------------------
+            //Selecionar Skin
+            //--------------------------------------------------------------------------------------
+            case 3:
+                DrawRectangle(LARGURA / 8, ALTURA * 4.75 / 10, LARGURA * 6 / 8, ALTURA / 12, (Color){80, 3, 6, 255});
+                if(IsKeyPressed(KEY_ENTER))
+                {
+                    PlaySound(selecionar);
+                    PlaySound(skins);
+                }
+                break;
+			//--------------------------------------------------------------------------------------
+            //Placar
+            //--------------------------------------------------------------------------------------
+            case 4:
+                DrawRectangle(LARGURA / 8, ALTURA * 6.25 / 10, LARGURA * 6 / 8, ALTURA / 12, (Color){80, 3, 6, 255});
+                if(IsKeyPressed(KEY_ENTER))
+                {
+                    PlaySound(selecionar);
+                    PlaySound(placar);
+                }
+                break;
+			//--------------------------------------------------------------------------------------
+            //AAAA
+            //--------------------------------------------------------------------------------------
+            case 5:
+                DrawRectangle(LARGURA / 8, ALTURA * 7.75 / 10, LARGURA * 6 / 8, ALTURA / 12, (Color){80, 3, 6, 255});
+                if(IsKeyPressed(KEY_ENTER))
+                {
+                    PlaySound(selecionar);
+                    //PlaySound();
+                }
+                break;
+			//--------------------------------------------------------------------------------------
+            //Sair
+            //--------------------------------------------------------------------------------------
+            case 6:
+                DrawRectangle(LARGURA / 8, ALTURA * 9.25 / 10, LARGURA * 6 / 8, ALTURA / 12, (Color){80, 3, 6, 255});
+                if(IsKeyPressed(KEY_ENTER))
+                {
+                    PlaySound(sair);
+                    PlaySound(selecionar);
+                    WaitTime(2); //Tempo para mensagem de despedida ser tocado
+                    fechar = 1; //Faz o loop principal ser quebrado e o jogo se fechar
+                }
+                break;
+            default:
+                break;
+
+        }
+
+        //Textos das opções do menu principal
+        DrawText("Jogar", LARGURA / 2 - (MeasureText("Jogar", 60) / 2), ALTURA * 1.75 / 10, 60, WHITE);
+        DrawText("Config", LARGURA / 2 - (MeasureText("Config", 60) / 2), ALTURA * 3.25 / 10, 60, WHITE);
+        DrawText("Skins", LARGURA / 2 - (MeasureText("Skins", 60) / 2), ALTURA * 4.75 / 10, 60, WHITE);
+        DrawText("Placar", LARGURA / 2 - (MeasureText("Placar", 60) / 2), ALTURA * 6.25 / 10, 60, WHITE);
+        DrawText("//", LARGURA / 2 - (MeasureText("//", 60) / 2), ALTURA * 7.75 / 10, 60, WHITE);
+        DrawText("Sair", LARGURA / 2 - (MeasureText("Sair", 60) / 2), ALTURA * 9.25 / 10, 60, WHITE);
+        //Mudar opção marcada
+        SelecionadorMenus(&opcao, 6);
+        Musica(intrasport, musica);
+        EndDrawing();
+    }
+    CloseAudioDevice();
+    CloseWindow();
+    return;
+}
