@@ -23,8 +23,10 @@ void Musica(Music som, int musica)
 
 //Função Controles:
 //Mostra ao jogador a tela dos controles, enquanto toca um aviso para que o jogo continue a cada 10 segundos. Caso uma tecla seja apertada, retorna 1, avisando que a função já foi exibida uma vez
-int Controles(Music som, int musica, Texture textura, Sound introducao, Sound selecionar)
+int Controles(Music som, int musica, Sound selecionar)
 {
+    Sound introducao = LoadSound("./sfx/introdução.mp3");
+    Texture textura = LoadTexture("./images/controles.png");
     int k = TEMPO_AVISO;//Começa em 600 para que  o audio seja tocado imeditamente
     while(!(IsKeyPressed(KEY_W) || IsKeyPressed(KEY_A) || IsKeyPressed(KEY_S) || IsKeyPressed(KEY_D) || IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_Z) || IsKeyPressed(KEY_R) || IsKeyPressed(KEY_X) || IsKeyPressed(KEY_ESCAPE)))
     {//Caso qualquer tecla dentre os controles seja pressionada sai do loop
@@ -60,9 +62,12 @@ void SelecionadorMenus(int *opcao, int opcaoMax)
 
 //Função config
 //Abre o menu de configurações, com as opções voltar, controles, dificuldade, mutar/desmutar, modo Deus e formatar
-void Config(Music som, int *musica, Texture textura, Sound introducao, Sound selecionar)
+void Config(int *musica)
 {
-    int config = 1, opcaoConfig = 1, k;
+    Sound voltar = LoadSound("./sfx/voltar.mp3");
+    Sound selecionar = LoadSound("./sfx/selecionar.mp3");
+    Music som = LoadMusicStream("./music/intrasport.mp3");
+    int config = 1, opcaoConfig = 1;
     EndDrawing();
     while(config == 1)
     {
@@ -83,6 +88,7 @@ void Config(Music som, int *musica, Texture textura, Sound introducao, Sound sel
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
+                    PlaySound(voltar);
                     config = 0; //Quebra o laço e sai das configurações
                 }
                 break;
@@ -94,7 +100,7 @@ void Config(Music som, int *musica, Texture textura, Sound introducao, Sound sel
                     {
                         PlaySound(selecionar);
                         EndDrawing();
-                        Controles(som, *musica, textura, introducao, selecionar); //Abre a tela de controles
+                        Controles(som, *musica, selecionar); //Abre a tela de controles
                     }
                 }
                 break;
@@ -156,37 +162,29 @@ void Config(Music som, int *musica, Texture textura, Sound introducao, Sound sel
 void Menu()
 {
     int fechar = 0, musica = 1, opcao = 1, iniciou = 0;
-    char nomeDoJogo[40] = {"Labirinto Magico"};
+    char nomeDoJogo[40] = {"O Mago Perdido"};
 
     InitWindow(LARGURA, ALTURA, nomeDoJogo);//Inicializa janela, com certo tamanho e título
     InitAudioDevice();//Inicia dispostivi de som
     SetTargetFPS(60);// Ajusta a execução do jogo para 60 frames por segundo
-
-	//Carregando texturas
-	Texture fundo;
-    Texture controles = LoadTexture("./images/controles.png");
 	//Carregando musicas
-    Music crumbling_castle = LoadMusicStream("./music/crumbling_castle.mp3");
     Music intrasport = LoadMusicStream("./music/intrasport.mp3");
 	//Carregando efeitos sonoros
     Sound selecionar = LoadSound("./sfx/selecionar.mp3");
-    Sound introducao = LoadSound("./sfx/introdução.mp3");
     Sound novoJogo = LoadSound("./sfx/novoJogo.mp3");
-    Sound continuar = LoadSound("./sfx/continuar.mp3");
     Sound config = LoadSound("./sfx/config.mp3");
     Sound skins = LoadSound("./sfx/skins.mp3");
     Sound placar = LoadSound("./sfx/placar.mp3");
     Sound sair = LoadSound("./sfx/sair.mp3");
-    Sound voltar = LoadSound("./sfx/voltar.mp3");
 
     SetRandomSeed(time(NULL));
-
+    SetExitKey(KEY_NULL);
     while (fechar == 0)
 {
 
         if(iniciou == 0) //Tela de controles, exibida uma única vez ao iniciar o jogo
         {
-            iniciou = Controles(intrasport, musica, controles, introducao, selecionar);
+            iniciou = Controles(intrasport, musica, selecionar);
         }
         BeginDrawing();
         ClearBackground(BLACK);
@@ -216,7 +214,7 @@ void Menu()
                 {
                     PlaySound(selecionar);
                     PlaySound(novoJogo);
-                    Inicializar();
+                    inicializar(&musica);
                 }
                 break;
              //--------------------------------------------------------------------------------------
@@ -228,7 +226,7 @@ void Menu()
                 {
                     PlaySound(selecionar);
                     PlaySound(config);
-                    Config(intrasport, &musica, controles, introducao, selecionar); //Abre o menu de configurações
+                    Config(&musica); //Abre o menu de configurações
                 }
                 break;
 			//--------------------------------------------------------------------------------------
