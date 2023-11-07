@@ -15,7 +15,7 @@
 	<time.h>
 	<math.h>
 
-1699303102 source:c:\users\augus\onedrive\햞ea de trabalho\omagoperdido\o-mago-perdido\menu.c
+1699320315 source:c:\users\augus\onedrive\햞ea de trabalho\omagoperdido\o-mago-perdido\menu.c
 	"raylib.h"
 	<stdio.h>
 	<stdlib.h>
@@ -32,6 +32,22 @@
 	<math.h>
 
 1699304542 source:c:\users\augus\onedrive\햞ea de trabalho\omagoperdido\o-mago-perdido\mapa.c
+	"raylib.h"
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	<time.h>
+	<math.h>
+
+1699319409 source:c:\users\augus\onedrive\햞ea de trabalho\omagoperdido\o-mago-perdido\personagem.c
+	"raylib.h"
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	<time.h>
+	<math.h>
+
+1699321778 source:c:\users\augus\onedrive\햞ea de trabalho\omagoperdido\o-mago-perdido\jogo.c
 	"raylib.h"
 	<stdio.h>
 	<stdlib.h>

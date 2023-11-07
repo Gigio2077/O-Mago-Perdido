@@ -6,8 +6,8 @@
 #include <math.h>
 
 
-#define LARGURA 1920 //Largura da tela
-#define ALTURA 1080 //Altura da tela
+#define LARGURA 1600 //Largura da tela
+#define ALTURA 896 //Altura da tela
 #define TEMPO_AVISO 600 //Tempo que representa os segundos (divido por 60) entre cada aviso na tela de Controles
 
 //Função Musica:
@@ -180,7 +180,6 @@ void Menu()
     Sound voltar = LoadSound("./sfx/voltar.mp3");
 
     SetRandomSeed(time(NULL));
-    ToggleFullscreen();
 
     while (fechar == 0)
 {
