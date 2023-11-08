@@ -1,5 +1,5 @@
 # depslib dependency file v1.0
-1699304414 source:c:\users\augus\onedrive\햞ea de trabalho\omagoperdido\o-mago-perdido\main.c
+1699401757 source:c:\users\augus\onedrive\햞ea de trabalho\omagoperdido\o-mago-perdido\main.c
 	"raylib.h"
 	<stdio.h>
 	<stdlib.h>
@@ -15,7 +15,7 @@
 	<time.h>
 	<math.h>
 
-1699401284 source:c:\users\augus\onedrive\햞ea de trabalho\omagoperdido\o-mago-perdido\menu.c
+1699403891 source:c:\users\augus\onedrive\햞ea de trabalho\omagoperdido\o-mago-perdido\menu.c
 	"raylib.h"
 	<stdio.h>
 	<stdlib.h>
@@ -47,7 +47,7 @@
 	<time.h>
 	<math.h>
 
-1699400950 source:c:\users\augus\onedrive\햞ea de trabalho\omagoperdido\o-mago-perdido\jogo.c
+1699407934 source:c:\users\augus\onedrive\햞ea de trabalho\omagoperdido\o-mago-perdido\jogo.c
 	"raylib.h"
 	<stdio.h>
 	<stdlib.h>

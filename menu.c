@@ -21,6 +21,54 @@ void Musica(Music som, int musica)
     }
 }
 
+char* Skins(int* musica)
+{
+    Sound selecionar = LoadSound("./sfx/selecionar.mp3");
+    Music som = LoadMusicStream("./music/intrasport.mp3");
+    int config = 1, opcaoConfig = 1;
+    EndDrawing();
+    while(config == 1)
+    {
+        BeginDrawing();
+        Musica(som, *musica);
+        ClearBackground(BLACK);
+		//Desenho dos retângulos das opções
+        DrawRectangle(LARGURA / 8, ALTURA * 1 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
+        DrawRectangle(LARGURA / 8 , ALTURA * 2.5 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
+          switch(opcaoConfig)
+        {//Para cada opção selecionada, é desenhado um retângulo por cima do primeiro mostrando qual está selecionada
+            case 1: //Opção voltar
+                DrawRectangle(LARGURA / 8, ALTURA * 1 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                if(IsKeyPressed(KEY_ENTER))
+                {
+                    PlaySound(selecionar);
+                    return "./images/personagem.png";
+                }
+                break;
+            case 2://Opção controles
+                DrawRectangle(LARGURA / 8 , ALTURA * 2.5 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                if(IsKeyPressed(KEY_ENTER))
+                {
+                    if(IsKeyPressed(KEY_ENTER))
+                    {
+                        PlaySound(selecionar);
+                        return "./images/deus.png";
+                    }
+                }
+                break;
+        }
+		//Textos das opções
+        DrawText("Skin Padrao", LARGURA / 2 - (MeasureText("Skin Padrao", 60) / 2), ALTURA * 1 / 10, 60, WHITE);
+        DrawText("Skin Deus", LARGURA / 2 - (MeasureText("Skin Deus", 60) / 2), ALTURA * 2.5 / 10, 60, WHITE);
+
+        if(IsKeyPressed(KEY_ESCAPE))
+        {
+            config = 1; //Quebra o laço ao apertar esc
+        }
+        SelecionadorMenus(&opcaoConfig, 6); //Permite a seleção das opções com WASD ou as setas
+        EndDrawing();
+    }
+}
 //Função Controles:
 //Mostra ao jogador a tela dos controles, enquanto toca um aviso para que o jogo continue a cada 10 segundos. Caso uma tecla seja apertada, retorna 1, avisando que a função já foi exibida uma vez
 int Controles(Music som, int musica, Sound selecionar)
@@ -61,7 +109,7 @@ void SelecionadorMenus(int *opcao, int opcaoMax)
 }
 
 //Função config
-//Abre o menu de configurações, com as opções voltar, controles, dificuldade, mutar/desmutar, modo Deus e formatar
+//Abre o menu de configurações
 void Config(int *musica)
 {
     Sound voltar = LoadSound("./sfx/voltar.mp3");
@@ -126,30 +174,32 @@ void Config(int *musica)
                     }
                 }
                 break;
-            case 5: //Modo Deus
+            case 5: //Formatar Placar
                 DrawRectangle(LARGURA / 8, ALTURA * 7 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
+                    fopen("placar.txt","w+");
                 }
                 break;
 
-            case 6: //Formatar saves e placar
+            case 6: //Sair do Jogo
                 DrawRectangle(LARGURA / 8, ALTURA * 8.5 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
+                    exit(0);
                 }
                 break;
         }
 		//Textos das opções
         DrawText("Voltar", LARGURA / 2 - (MeasureText("Voltar", 60) / 2), ALTURA * 1 / 10, 60, WHITE);
         DrawText("Controles", LARGURA / 2 - (MeasureText("Controles", 60) / 2), ALTURA * 2.5 / 10, 60, WHITE);
-        DrawText("Dificuldade", LARGURA / 2 - (MeasureText("Dificuldade", 60) / 2), ALTURA * 4 / 10, 60, WHITE);
+        DrawText("//", LARGURA / 2 - (MeasureText("Dificuldade", 60) / 2), ALTURA * 4 / 10, 60, WHITE);
         DrawText("Mutar/Desmutar Musica", LARGURA / 2 - (MeasureText("Mutar/Desmutar Musica", 60) / 2), ALTURA * 5.5 / 10, 60, WHITE);
-        DrawText("Modo Deus", LARGURA / 2 - (MeasureText("Modo Deus", 60) / 2), ALTURA * 7 / 10, 60, WHITE);
-        DrawText("Formatar Saves e Placar", LARGURA / 2 - (MeasureText("Formatar Saves e Placar", 60) / 2), ALTURA * 8.5 / 10, 60, WHITE);
-        DrawText("Aviso! Mudar a dificuldade reinicia o mapa!", LARGURA / 2 - (MeasureText("Aviso! Mudar a dificuldade reinicia o mapa!", 30) / 2), ALTURA * 9.5 / 10, 30, RED);
+        DrawText("Formatar Placar", LARGURA / 2 - (MeasureText("Formatar Placar", 60) / 2), ALTURA * 7 / 10, 60, WHITE);
+        DrawText("Sair do Jogo", LARGURA / 2 - (MeasureText("Sair do Jogo", 60) / 2), ALTURA * 8.5 / 10, 60, WHITE);
+
         if(IsKeyPressed(KEY_ESCAPE))
         {
             config = 1; //Quebra o laço ao apertar esc
@@ -163,7 +213,7 @@ void Menu()
 {
     int fechar = 0, musica = 1, opcao = 1, iniciou = 0;
     char nomeDoJogo[40] = {"O Mago Perdido"};
-
+    char skinPadrao[40] = {"./images/personagem.png"};
     InitWindow(LARGURA, ALTURA, nomeDoJogo);//Inicializa janela, com certo tamanho e título
     InitAudioDevice();//Inicia dispostivi de som
     SetTargetFPS(60);// Ajusta a execução do jogo para 60 frames por segundo
@@ -214,7 +264,7 @@ void Menu()
                 {
                     PlaySound(selecionar);
                     PlaySound(novoJogo);
-                    inicializar(&musica);
+                    inicializar(&musica, skinPadrao);
                 }
                 break;
              //--------------------------------------------------------------------------------------
@@ -238,6 +288,7 @@ void Menu()
                 {
                     PlaySound(selecionar);
                     PlaySound(skins);
+                    strcpy(skinPadrao, Skins(&musica));
                 }
                 break;
 			//--------------------------------------------------------------------------------------

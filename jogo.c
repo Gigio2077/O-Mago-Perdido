@@ -60,35 +60,37 @@ void mapa_load(char mapa_nome[], MAPA *mapa_atual)
     FILE* arquivo_mapa;
     arquivo_mapa = fopen(mapa_nome, "r");
 
-    if(arquivo_mapa == NULL) {
+    if(arquivo_mapa == NULL)
+    {
         printf("falha ao abrir arquivo: arquivo %s nao encontrado.",mapa_nome);
         exit(1);
     }
-    else{
+    else
+    {
         int j,k;
-
         //laço que pega caracteres
-            for(int i = 0; i<LINHAS; i++){
-                fgets((mapa_atual->matriz[i]), 70, arquivo_mapa);
-            }
-            fclose(arquivo_mapa);
+        for(int i = 0; i<LINHAS; i++)
+        {
+            fgets((mapa_atual->matriz[i]), 70, arquivo_mapa);
+        }
+        fclose(arquivo_mapa);
 
         //laço que atribui caracteristicas
-
-            for(j = 0; j < LINHAS; j++){
-                for(k = 0; k < COLUNAS; k++) {
-                    if(mapa_atual->matriz[j][k] == '*')
-                    {
-                        mapa_atual->blocos[j][k].textura = grass[GetRandomValue(0, 9)];
-                        mapa_atual->blocos[j][k].solido = 0;
-                    }
-                     if(mapa_atual->matriz[j][k] == '+')
-                    {
-                        mapa_atual->blocos[j][k].textura = ground[GetRandomValue(0, 9)];
-                        mapa_atual->blocos[j][k].solido = 0;
-                    }
+        for(j = 0; j < LINHAS; j++)
+        {
+            for(k = 0; k < COLUNAS; k++)
+            {
+                if(mapa_atual->matriz[j][k] == '*')
+                {
+                    mapa_atual->blocos[j][k].textura = grass[GetRandomValue(0, 9)];
+                    mapa_atual->blocos[j][k].solido = 0;
                 }
-
+                else if(mapa_atual->matriz[j][k] == '+')
+                {
+                    mapa_atual->blocos[j][k].textura = ground[GetRandomValue(0, 9)];
+                    mapa_atual->blocos[j][k].solido = 0;
+                }
+            }
         }
     }
 }
@@ -110,7 +112,8 @@ void mapa_core(JOGADOR* jogador, int *musica)
         ClearBackground(WHITE);
         //laço principal que desenha as texturas
         for(j = 0; j < LINHAS; j++){
-                for(k = 0; k < COLUNAS; k++) {
+                for(k = 0; k < COLUNAS; k++)
+                {
                     if(mapa_atual.matriz[j][k] == '*' || mapa_atual.matriz[j][k] == '+')
                     {
                         DrawTexture(mapa_atual.blocos[j][k].textura, TAMANHO * k, TAMANHO * j, RAYWHITE);
@@ -120,29 +123,28 @@ void mapa_core(JOGADOR* jogador, int *musica)
         }
         DrawTextureRec(jogador->skin, (Rectangle){TAMANHO * (jogador->contador / 8), TAMANHO * jogador->animacao, TAMANHO * jogador->direcao, TAMANHO}, (Vector2){jogador->x, jogador->y}, WHITE);
         jogador->contador++;
-
         if(IsKeyPressed(KEY_ESCAPE))
         {
             Config(musica);
         }
-        else if(IsKeyDown(KEY_LEFT))
+        else if(IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A))
         {
             jogador->x -= 4;
             jogador->direcao = -1;
             jogador->animacao = 1;
         }
-        else if(IsKeyDown(KEY_RIGHT))
+        else if(IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D))
         {
             jogador->x += 4;
             jogador->direcao = 1;
             jogador->animacao = 1;
         }
-        else if(IsKeyDown(KEY_UP))
+        else if(IsKeyDown(KEY_UP) || IsKeyDown(KEY_W))
         {
             jogador->y -= 4;
             jogador->animacao = 1;
         }
-        else if(IsKeyDown(KEY_DOWN))
+        else if(IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S))
         {
             jogador->y += 4;
             jogador->animacao = 1;
@@ -184,7 +186,7 @@ void mapa_core(JOGADOR* jogador, int *musica)
     }
 }
 
-void inicializar(int *musica)
+void inicializar(int *musica, char* skin_atual)
 {
     JOGADOR personagem;
     personagem.x = X_INICIAL;
@@ -193,10 +195,10 @@ void inicializar(int *musica)
     personagem.contador  = 0;
     personagem.animacao = 0;
     personagem.direcao = 1;
-    personagem.sala[0] = 8;
-    personagem.sala[1] = 8;
+    personagem.sala[0] = 5;
+    personagem.sala[1] = 5;
     personagem.nao_escapou = 1;
-    personagem.skin = LoadTexture("./images/personagem.png");
+    personagem.skin = LoadTexture(skin_atual);
     while(personagem.nao_escapou)
     {
         mapa_core(&personagem, musica);
