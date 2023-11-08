@@ -13,7 +13,7 @@
 #define TAMANHO 32
 
 typedef struct bloco {
-    //Rectangle tamanho; //Rectangle(double x, double y, double width, double height)
+    Rectangle tamanho; //Rectangle(double x, double y, double width, double height)
     Texture2D textura;
     //TODO:
     //adicionar outros atributos, bloco com interação, etc
@@ -110,6 +110,8 @@ COLIDIVEIS* mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS* colidiveis
     Texture2D box = LoadTexture("images/box.png");
     FILE* arquivo_mapa;
     arquivo_mapa = fopen(mapa_nome, "r");
+
+
     colidiveis = NULL;
     if(arquivo_mapa == NULL)
     {
@@ -132,47 +134,61 @@ COLIDIVEIS* mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS* colidiveis
             for(k = 0; k < COLUNAS; k++)
             {
                 if(mapa_atual->matriz[j][k] == '*')
-                {
-                    mapa_atual->blocos[j][k].textura = grass[GetRandomValue(0, 9)];
-                }
-                else if(mapa_atual->matriz[j][k] == '+')
-                {
-                    mapa_atual->blocos[j][k].textura = ground[GetRandomValue(0, 9)];
-                }
+                            {
+                                mapa_atual->blocos[j][k].textura = grass[GetRandomValue(0, 9)];
+                            }
+                            else if(mapa_atual->matriz[j][k] == '+')
+                            {
+                                mapa_atual->blocos[j][k].textura = ground[GetRandomValue(0, 9)];
+                            }
                 else
                 {
-                    if(mapa_atual->matriz[j][k] == 'E')
-                    {
-                        mapa_atual->blocos[j][k].textura = box;
-                    }
-                    else if(mapa_atual->matriz[j][k] == '=')
-                    {
-                        mapa_atual->blocos[j][k].textura = wall[GetRandomValue(0, 2)];
+                            if(mapa_atual->matriz[j][k] == 'E')
+                            {
+                                mapa_atual->blocos[j][k].textura = box;
+                                mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO,TAMANHO};
+                            }
+                            else if(mapa_atual->matriz[j][k] == '=')
+                            {
+                                mapa_atual->blocos[j][k].textura = wall[GetRandomValue(0, 2)];
+                                mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO*2,TAMANHO*2};
 
-                    }
-                    else if(mapa_atual->matriz[j][k] == '<')
-                    {
-                        mapa_atual->blocos[j][k].textura = wall[3];
-                    }
-                    else if(mapa_atual->matriz[j][k] == '>')
-                    {
-                        mapa_atual->blocos[j][k].textura = wall[4];
-                    }
-                    else if(mapa_atual->matriz[j][k] == ']')
-                    {
-                        mapa_atual->blocos[j][k].textura = wall[5];
-                    }
-                    else if(mapa_atual->matriz[j][k] == '[')
-                    {
-                        mapa_atual->blocos[j][k].textura = wall[6];
-                    }
-                      else if(mapa_atual->matriz[j][k] == '}')
-                    {
-                        mapa_atual->blocos[j][k].textura = wall[7];
-                    }  else if(mapa_atual->matriz[j][k] == '{')
-                    {
-                        mapa_atual->blocos[j][k].textura = wall[8];
-                    }
+                            }
+                            else if(mapa_atual->matriz[j][k] == '<')
+                            {
+                                mapa_atual->blocos[j][k].textura = wall[3];
+                                mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO*2,TAMANHO*2};
+
+                            }
+                            else if(mapa_atual->matriz[j][k] == '>')
+                            {
+                                mapa_atual->blocos[j][k].textura = wall[4];
+                                mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO*2,TAMANHO*2};
+                            }
+                            //esquerda
+                            else if(mapa_atual->matriz[j][k] == ']')
+                            {
+                                mapa_atual->blocos[j][k].textura = wall[5];
+                                mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO/4,TAMANHO};
+
+                            }
+                            else if(mapa_atual->matriz[j][k] == '[')
+                            {
+                                mapa_atual->blocos[j][k].textura = wall[6];
+                                mapa_atual->blocos[j][k].tamanho = (Rectangle){(k*TAMANHO)+56,j*TAMANHO,TAMANHO/4,TAMANHO};
+
+                            }
+                              else if(mapa_atual->matriz[j][k] == '}')
+                            {
+                                mapa_atual->blocos[j][k].textura = wall[7];
+                                mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO*2,TAMANHO*2};
+
+                            }  else if(mapa_atual->matriz[j][k] == '{')
+                            {
+                                mapa_atual->blocos[j][k].textura = wall[8];
+                                mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO*2,TAMANHO*2};
+
+                            }
                     colidiveis = atualiza_colidiveis(colidiveis, mapa_atual->matriz[j][k], mapa_atual->blocos[j][k]);
                 }
             }
@@ -181,24 +197,75 @@ COLIDIVEIS* mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS* colidiveis
     return colidiveis;
 }
 
+
 int podemover(JOGADOR jogador, COLIDIVEIS* colidiveis)
 {
     COLIDIVEIS* aux;
-
+    switch(jogador.direcaoaux)
+    {
+        case 'n':
+            for(aux = colidiveis; aux != NULL; aux = aux->prox)
+            {
+                if(CheckCollisionRecs((Rectangle){jogador.x, jogador.y - 1, TAMANHO, 1}, aux->bloco.tamanho))
+                {
+                    if(aux->bloco.tamanho.x < jogador.x)
+                    {
+                        return 0;
+                    }
+                }
+            }
+            break;
+        case 's':
+            for(aux = colidiveis; aux != NULL; aux = aux->prox)
+            {
+                if(CheckCollisionRecs((Rectangle){jogador.x, jogador.y + TAMANHO, TAMANHO, 1}, aux->bloco.tamanho))
+                {
+                    if(aux->bloco.tamanho.x > jogador.x)
+                    {
+                        return 0;
+                    }
+                }
+            }
+            break;
+        case 'l':
+            for(aux = colidiveis; aux != NULL; aux = aux->prox)
+            {
+                if(CheckCollisionRecs((Rectangle){jogador.x + TAMANHO, jogador.y, 1, TAMANHO}, aux->bloco.tamanho))
+                {
+                    if(aux->bloco.tamanho.x > jogador.y)
+                    {
+                        return 0;
+                    }
+                }
+            }
+            break;
+        case 'o':
+            for(aux = colidiveis; aux != NULL; aux = aux->prox)
+            {
+                if(CheckCollisionRecs((Rectangle){jogador.x - 1, jogador.y, 1, TAMANHO}, aux->bloco.tamanho))
+                {
+                    if(aux->bloco.tamanho.x < jogador.y)
+                    {
+                        return 0;
+                    }
+                }
+            }
+            break;
+    }
+    return 1;
 }
 
 
 void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
 {
     Music crumbling_castle = LoadMusicStream("./music/crumbling_castle.mp3");
-    Sound selecionar = LoadSound("./sfx/selecionar.mp3");
     int j, k;
     MAPA mapa_atual;
     char mapa_nome[15];
     Texture2D grass = LoadTexture("images/grass0.png");
     COLIDIVEIS* colidiveis, aux;
     sprintf(mapa_nome, "sala%d%d.txt", jogador->sala[0], jogador->sala[1]);
-    colidiveis = mapa_load(mapa_nome, &mapa_atual, &colidiveis);
+    colidiveis = mapa_load(mapa_nome, &mapa_atual, colidiveis);
     while(true)
     {
         Musica(crumbling_castle, *musica);
@@ -246,29 +313,41 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
         }
         else if(IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A))
         {
-            jogador->x -= 4;
             jogador->direcao = -1;
             jogador->direcaoaux = 'o';
             jogador->animacao = 1;
+            if(podemover(*jogador, colidiveis))
+            {
+                jogador->x -= 4;
+            }
         }
         else if(IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D))
         {
-            jogador->x += 4;
             jogador->direcao = 1;
             jogador->direcaoaux = 'l';
             jogador->animacao = 1;
+            if(podemover(*jogador, colidiveis))
+            {
+                jogador->x += 4;
+            }
         }
         else if(IsKeyDown(KEY_UP) || IsKeyDown(KEY_W))
         {
-            jogador->y -= 4;
             jogador->direcaoaux = 'n';
             jogador->animacao = 1;
+            if(podemover(*jogador, colidiveis))
+            {
+                jogador->y -= 4;
+            }
         }
         else if(IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S))
         {
-            jogador->y += 4;
             jogador->direcaoaux = 's';
             jogador->animacao = 1;
+            if(podemover(*jogador, colidiveis))
+            {
+                jogador->y += 4;
+            }
         }
         else
         {
