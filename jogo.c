@@ -45,8 +45,6 @@ void mapa_load(char mapa_nome[], MAPA *mapa_atual)
 {
     SetRandomSeed(time(NULL));
 
-
-
     char path[256];
     Texture2D grass[10];
         for(int i = 0; i<10; i++){
