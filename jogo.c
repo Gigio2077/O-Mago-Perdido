@@ -204,50 +204,42 @@ int podemover(JOGADOR jogador, COLIDIVEIS* colidiveis)
     switch(jogador.direcaoaux)
     {
         case 'n':
+            DrawRectangleRec((Rectangle){jogador.x, jogador.y - 4, TAMANHO, 4}, BLUE);
             for(aux = colidiveis; aux != NULL; aux = aux->prox)
             {
-                if(CheckCollisionRecs((Rectangle){jogador.x, jogador.y - 1, TAMANHO, 1}, aux->bloco.tamanho))
+                if(CheckCollisionRecs((Rectangle){jogador.x, jogador.y - 4, TAMANHO, 4}, aux->bloco.tamanho))
                 {
-                    if(aux->bloco.tamanho.x < jogador.x)
-                    {
-                        return 0;
-                    }
+                    return 0;
                 }
             }
             break;
         case 's':
             for(aux = colidiveis; aux != NULL; aux = aux->prox)
             {
-                if(CheckCollisionRecs((Rectangle){jogador.x, jogador.y + TAMANHO, TAMANHO, 1}, aux->bloco.tamanho))
+                DrawRectangleRec((Rectangle){jogador.x, jogador.y + TAMANHO, TAMANHO, 4}, BLUE);
+                if(CheckCollisionRecs((Rectangle){jogador.x, jogador.y + TAMANHO, TAMANHO, 4}, aux->bloco.tamanho))
                 {
-                    if(aux->bloco.tamanho.x > jogador.x)
-                    {
-                        return 0;
-                    }
+                    return 0;
                 }
             }
             break;
         case 'l':
             for(aux = colidiveis; aux != NULL; aux = aux->prox)
             {
-                if(CheckCollisionRecs((Rectangle){jogador.x + TAMANHO, jogador.y, 1, TAMANHO}, aux->bloco.tamanho))
+                DrawRectangleRec((Rectangle){jogador.x + TAMANHO, jogador.y, 4, TAMANHO}, BLUE);
+                if(CheckCollisionRecs((Rectangle){jogador.x + TAMANHO, jogador.y, 4, TAMANHO}, aux->bloco.tamanho))
                 {
-                    if(aux->bloco.tamanho.x > jogador.y)
-                    {
-                        return 0;
-                    }
+                    return 0;
                 }
             }
             break;
         case 'o':
+            DrawRectangleRec((Rectangle){jogador.x - 4, jogador.y, 4, TAMANHO}, BLUE);
             for(aux = colidiveis; aux != NULL; aux = aux->prox)
             {
-                if(CheckCollisionRecs((Rectangle){jogador.x - 1, jogador.y, 1, TAMANHO}, aux->bloco.tamanho))
+                if(CheckCollisionRecs((Rectangle){jogador.x - 4, jogador.y, 4, TAMANHO}, aux->bloco.tamanho))
                 {
-                    if(aux->bloco.tamanho.x < jogador.y)
-                    {
-                        return 0;
-                    }
+                    return 0;
                 }
             }
             break;
