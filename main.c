@@ -5,6 +5,8 @@
 #include <time.h>
 #include <math.h>
 
+//Main :)
+
 int main(void)
 {
     Menu();
