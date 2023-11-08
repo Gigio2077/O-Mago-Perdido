@@ -110,7 +110,7 @@ void SelecionadorMenus(int *opcao, int opcaoMax)
 
 //Função config
 //Abre o menu de configurações
-void Config(int *musica)
+void Config(int *musica, int* drawgrid)
 {
     Sound voltar = LoadSound("./sfx/voltar.mp3");
     Sound selecionar = LoadSound("./sfx/selecionar.mp3");
@@ -152,11 +152,19 @@ void Config(int *musica)
                     }
                 }
                 break;
-            case 3://Opção dificuldade
+            case 3://Draw Grid
                 DrawRectangle(LARGURA / 8, ALTURA * 4 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
+                    if(*drawgrid)
+                    {
+                        *drawgrid = 0;
+                    }
+                    else
+                    {
+                        *drawgrid = 1;
+                    }
                 }
                 break;
             case 4://Opção mutar/desmutar musica
@@ -195,7 +203,7 @@ void Config(int *musica)
 		//Textos das opções
         DrawText("Voltar", LARGURA / 2 - (MeasureText("Voltar", 60) / 2), ALTURA * 1 / 10, 60, WHITE);
         DrawText("Controles", LARGURA / 2 - (MeasureText("Controles", 60) / 2), ALTURA * 2.5 / 10, 60, WHITE);
-        DrawText("//", LARGURA / 2 - (MeasureText("Dificuldade", 60) / 2), ALTURA * 4 / 10, 60, WHITE);
+        DrawText("Draw Grid", LARGURA / 2 - (MeasureText("Draw Grid", 60) / 2), ALTURA * 4 / 10, 60, WHITE);
         DrawText("Mutar/Desmutar Musica", LARGURA / 2 - (MeasureText("Mutar/Desmutar Musica", 60) / 2), ALTURA * 5.5 / 10, 60, WHITE);
         DrawText("Formatar Placar", LARGURA / 2 - (MeasureText("Formatar Placar", 60) / 2), ALTURA * 7 / 10, 60, WHITE);
         DrawText("Sair do Jogo", LARGURA / 2 - (MeasureText("Sair do Jogo", 60) / 2), ALTURA * 8.5 / 10, 60, WHITE);
@@ -211,6 +219,7 @@ void Config(int *musica)
 
 void Menu()
 {
+    int drawgrid = 0;
     int fechar = 0, musica = 1, opcao = 1, iniciou = 0;
     char nomeDoJogo[40] = {"O Mago Perdido"};
     char skinPadrao[40] = {"./images/personagem.png"};
@@ -264,7 +273,7 @@ void Menu()
                 {
                     PlaySound(selecionar);
                     PlaySound(novoJogo);
-                    inicializar(&musica, skinPadrao);
+                    inicializar(&musica, skinPadrao, &drawgrid);
                 }
                 break;
              //--------------------------------------------------------------------------------------
@@ -276,7 +285,7 @@ void Menu()
                 {
                     PlaySound(selecionar);
                     PlaySound(config);
-                    Config(&musica); //Abre o menu de configurações
+                    Config(&musica, &drawgrid); //Abre o menu de configurações
                 }
                 break;
 			//--------------------------------------------------------------------------------------
@@ -303,14 +312,21 @@ void Menu()
                 }
                 break;
 			//--------------------------------------------------------------------------------------
-            //AAAA
+            //Draw Grid
             //--------------------------------------------------------------------------------------
             case 5:
                 DrawRectangle(LARGURA / 4, ALTURA * 7.75 / 10, LARGURA / 2, ALTURA / 12, (Color){80, 3, 6, 255});
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
-                    //PlaySound();
+                    if(drawgrid)
+                    {
+                        drawgrid = 0;
+                    }
+                    else
+                    {
+                        drawgrid = 1;
+                    }
                 }
                 break;
 			//--------------------------------------------------------------------------------------
@@ -336,7 +352,7 @@ void Menu()
         DrawText("Config", LARGURA / 2 - (MeasureText("Config", 60) / 2), ALTURA * 3.25 / 10, 60, WHITE);
         DrawText("Skins", LARGURA / 2 - (MeasureText("Skins", 60) / 2), ALTURA * 4.75 / 10, 60, WHITE);
         DrawText("Placar", LARGURA / 2 - (MeasureText("Placar", 60) / 2), ALTURA * 6.25 / 10, 60, WHITE);
-        DrawText("//", LARGURA / 2 - (MeasureText("//", 60) / 2), ALTURA * 7.75 / 10, 60, WHITE);
+        DrawText("Draw Grid", LARGURA / 2 - (MeasureText("Draw Grid", 60) / 2), ALTURA * 7.75 / 10, 60, WHITE);
         DrawText("Sair", LARGURA / 2 - (MeasureText("Sair", 60) / 2), ALTURA * 9.25 / 10, 60, WHITE);
         //Mudar opção marcada
         SelecionadorMenus(&opcao, 6);

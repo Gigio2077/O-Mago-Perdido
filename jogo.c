@@ -14,7 +14,6 @@
 
 typedef struct bloco {
     Rectangle tamanho; //Rectangle(double x, double y, double width, double height)
-    int solido;
     Texture2D textura;
     //TODO:
     //adicionar outros atributos, bloco com interação, etc
@@ -27,6 +26,27 @@ typedef struct mapa{
 
 }MAPA;
 
+typedef struct LSE_colidiveis
+{
+    BLOCO bloco;
+    char tipo;
+    struct LSE_colidiveis* prox;
+} COLIDIVEIS;
+
+void draw_grid(){
+    //void DrawLine(int startPosX, int startPosY, int endPosX, int endPosY, Color color);
+
+    for(int i = 0; i<LINHAS; i++){ // 28 pois 896/32 = 28
+            //horizontal
+    DrawLine(0, i*32, 1600, i*32, RED);
+    }
+    for(int j = 0; j<COLUNAS; j++){  //50 pois 1600/32 = 50
+            //vertical
+    DrawLine(j*32, 0, j*32, 896, RED);
+    }
+
+}
+
 typedef struct Jogador //Caracteristicas do jogador
 {
     int x; //Posição x do jogador
@@ -35,8 +55,10 @@ typedef struct Jogador //Caracteristicas do jogador
 	int contador; //Contagem para animacoes
 	int animacao; //Animacao a ser utilizada baseado no que o jogador esta fazendo
 	int direcao; //Pode ser -1 ou 1, se o jogador está virado pra esquerda ou direita
+	char direcaoaux; //Pode ser n s l o
     int sala[2]; //Numeros que representam coordenada da sala
     int nao_escapou; //Indica se o jogador venceu o jogo
+    int runa; //Indica o efeito de runa ativo
     Texture skin; //Textura de Jogador
 } JOGADOR;
 
@@ -56,7 +78,12 @@ void mapa_load(char mapa_nome[], MAPA *mapa_atual)
             sprintf(path, "images/ground%d.png", i);
             ground[i] = LoadTexture(path);
      }
-
+    Texture2D wall[9];
+        for(int i = 0; i<9; i++){
+            sprintf(path, "images/wall%d.png", i);
+            wall[i] = LoadTexture(path);
+     }
+    Texture2D box = LoadTexture("images/box.png");
     FILE* arquivo_mapa;
     arquivo_mapa = fopen(mapa_nome, "r");
 
@@ -83,12 +110,41 @@ void mapa_load(char mapa_nome[], MAPA *mapa_atual)
                 if(mapa_atual->matriz[j][k] == '*')
                 {
                     mapa_atual->blocos[j][k].textura = grass[GetRandomValue(0, 9)];
-                    mapa_atual->blocos[j][k].solido = 0;
                 }
                 else if(mapa_atual->matriz[j][k] == '+')
                 {
                     mapa_atual->blocos[j][k].textura = ground[GetRandomValue(0, 9)];
-                    mapa_atual->blocos[j][k].solido = 0;
+                }
+                else if(mapa_atual->matriz[j][k] == 'E')
+                {
+                    mapa_atual->blocos[j][k].textura = box;
+                }
+                else if(mapa_atual->matriz[j][k] == '=')
+                {
+                    mapa_atual->blocos[j][k].textura = wall[GetRandomValue(0, 2)];
+                }
+                else if(mapa_atual->matriz[j][k] == '<')
+                {
+                    mapa_atual->blocos[j][k].textura = wall[3];
+                }
+                else if(mapa_atual->matriz[j][k] == '>')
+                {
+                    mapa_atual->blocos[j][k].textura = wall[4];
+                }
+                else if(mapa_atual->matriz[j][k] == ']')
+                {
+                    mapa_atual->blocos[j][k].textura = wall[5];
+                }
+                else if(mapa_atual->matriz[j][k] == '[')
+                {
+                    mapa_atual->blocos[j][k].textura = wall[6];
+                }
+                  else if(mapa_atual->matriz[j][k] == '}')
+                {
+                    mapa_atual->blocos[j][k].textura = wall[7];
+                }  else if(mapa_atual->matriz[j][k] == '{')
+                {
+                    mapa_atual->blocos[j][k].textura = wall[8];
                 }
             }
         }
@@ -97,12 +153,14 @@ void mapa_load(char mapa_nome[], MAPA *mapa_atual)
 
 
 
-void mapa_core(JOGADOR* jogador, int *musica)
+void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
 {
     Music crumbling_castle = LoadMusicStream("./music/crumbling_castle.mp3");
     int j, k;
     MAPA mapa_atual;
     char mapa_nome[15];
+    Texture2D grass = LoadTexture("images/grass0.png");
+    COLIDIVEIS* colidiveis, colidiveisaux;
     sprintf(mapa_nome, "sala%d%d.txt", jogador->sala[0], jogador->sala[1]);
     mapa_load(mapa_nome, &mapa_atual);
     while(true)
@@ -118,6 +176,29 @@ void mapa_core(JOGADOR* jogador, int *musica)
                     {
                         DrawTexture(mapa_atual.blocos[j][k].textura, TAMANHO * k, TAMANHO * j, RAYWHITE);
                     }
+                    else
+                    {
+                        DrawTexture(grass, TAMANHO * k, TAMANHO * j, RAYWHITE);
+                    }
+                }
+
+        }
+
+        for(j = 0; j < LINHAS; j++){
+                for(k = 0; k < COLUNAS; k++)
+                {
+                    if(mapa_atual.matriz[j][k] == 'E' ||
+                       mapa_atual.matriz[j][k] == '=' ||
+                        mapa_atual.matriz[j][k] == '>' ||
+                         mapa_atual.matriz[j][k] == '<' ||
+                          mapa_atual.matriz[j][k] == ']'||
+                           mapa_atual.matriz[j][k] == '['||
+                            mapa_atual.matriz[j][k] == '{'||
+                             mapa_atual.matriz[j][k] == '}'
+                          )
+                    {
+                        DrawTexture(mapa_atual.blocos[j][k].textura, TAMANHO * k, TAMANHO * j, RAYWHITE);
+                    }
                 }
 
         }
@@ -125,28 +206,32 @@ void mapa_core(JOGADOR* jogador, int *musica)
         jogador->contador++;
         if(IsKeyPressed(KEY_ESCAPE))
         {
-            Config(musica);
+            Config(musica, drawgrid);
         }
         else if(IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A))
         {
             jogador->x -= 4;
             jogador->direcao = -1;
+            jogador->direcaoaux = 'o';
             jogador->animacao = 1;
         }
         else if(IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D))
         {
             jogador->x += 4;
             jogador->direcao = 1;
+            jogador->direcaoaux = 'l';
             jogador->animacao = 1;
         }
         else if(IsKeyDown(KEY_UP) || IsKeyDown(KEY_W))
         {
             jogador->y -= 4;
+            jogador->direcaoaux = 'n';
             jogador->animacao = 1;
         }
         else if(IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S))
         {
             jogador->y += 4;
+            jogador->direcaoaux = 's';
             jogador->animacao = 1;
         }
         else
@@ -154,7 +239,40 @@ void mapa_core(JOGADOR* jogador, int *musica)
             jogador->animacao = 0;
         }
 
+        if(IsKeyPressed(KEY_SPACE) && jogador->runa == 1)
+        {
+            int empurrar[2];
+            if((empurrar[0] == 32 || empurrar[0] == -32) && (empurrar[1] == 32 || empurrar[1] == -32))
+            {
+                ;
+            }
+            else
+            {
+                switch(jogador->direcaoaux)
+                {
+                    case 'l':
+                        for(;;)
+                        {
+                            empurrar[0] = jogador->x - 1;
+                            empurrar[1] = jogador->y - 1;
+                        }
+                        break;
+                    case 'o':
+                        break;
+                    case 'n':
+                        break;
+                    case 's':
+                        break;
+                }
+            }
+
+        }
+        if(*drawgrid == 1)
+        {
+            draw_grid();
+        }
         EndDrawing();
+
         if(jogador->x < -16)
         {
             jogador->x = 1568;
@@ -186,7 +304,7 @@ void mapa_core(JOGADOR* jogador, int *musica)
     }
 }
 
-void inicializar(int *musica, char* skin_atual)
+void inicializar(int *musica, char* skin_atual, int* drawgrid)
 {
     JOGADOR personagem;
     personagem.x = X_INICIAL;
@@ -195,12 +313,14 @@ void inicializar(int *musica, char* skin_atual)
     personagem.contador  = 0;
     personagem.animacao = 0;
     personagem.direcao = 1;
+    personagem.direcaoaux = 'l';
     personagem.sala[0] = 5;
     personagem.sala[1] = 5;
     personagem.nao_escapou = 1;
+    personagem.runa = 0;
     personagem.skin = LoadTexture(skin_atual);
     while(personagem.nao_escapou)
     {
-        mapa_core(&personagem, musica);
+        mapa_core(&personagem, musica, drawgrid);
     }
 }
