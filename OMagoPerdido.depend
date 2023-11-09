@@ -55,3 +55,27 @@
 	<time.h>
 	<math.h>
 
+1699493727 source:c:\users\giova\onedrive\documentos\github\o-mago-perdido\o-mago-perdido\jogo.c
+	"raylib.h"
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	<time.h>
+	<math.h>
+
+1699493727 source:c:\users\giova\onedrive\documentos\github\o-mago-perdido\o-mago-perdido\main.c
+	"raylib.h"
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	<time.h>
+	<math.h>
+
+1699493727 source:c:\users\giova\onedrive\documentos\github\o-mago-perdido\o-mago-perdido\menu.c
+	"raylib.h"
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	<time.h>
+	<math.h>
+

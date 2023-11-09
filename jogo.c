@@ -111,6 +111,8 @@ COLIDIVEIS* mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS* colidiveis
             wall[i] = LoadTexture(path);
      }
     Texture2D box = LoadTexture("images/box.png");
+    Texture2D botao = LoadTexture("images/marca_chao.png");
+
     FILE* arquivo_mapa;
     arquivo_mapa = fopen(mapa_nome, "r");
 
@@ -142,6 +144,12 @@ COLIDIVEIS* mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS* colidiveis
                             else if(mapa_atual->matriz[j][k] == '+')
                             {
                                 mapa_atual->blocos[j][k].textura = ground[GetRandomValue(0, 9)];
+                            }
+                            else if(mapa_atual->matriz[j][k] == '0')
+                            {
+                                mapa_atual->blocos[j][k].textura = botao;
+                                mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO,TAMANHO};
+
                             }
                 else
                 {
@@ -270,12 +278,14 @@ void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas)
     {
         if(aux->bloco->transicao != 0)
         {
+
+
             switch(aux->bloco->transicaosentido)
             {
                 case 'n':
                     aux->bloco->tamanho.y -= 4;
                     aux->bloco->transicao += 1;
-                    if(aux->bloco->transicao == 9)
+                    if(aux->bloco->transicao == 9 )
                     {
                         aux->bloco->transicao = 0;
                     }
@@ -362,7 +372,8 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                          mapa_atual.matriz[j][k] == '<' ||
                           mapa_atual.matriz[j][k] == '|'||
                             mapa_atual.matriz[j][k] == '{'||
-                             mapa_atual.matriz[j][k] == '}'
+                             mapa_atual.matriz[j][k] == '}'||
+                              mapa_atual.matriz[j][k] == '0'
                           )
                     {
                         DrawTexture(mapa_atual.blocos[j][k].textura, TAMANHO * k, TAMANHO * j, RAYWHITE);
@@ -435,8 +446,11 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
             jogador->animacao = 0;
         }
 
+
         if(IsKeyPressed(KEY_SPACE))
         {
+
+
             switch(jogador->direcaoaux)
             {
                 case 'n':
