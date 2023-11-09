@@ -91,7 +91,7 @@ void atualiza_colidiveis(COLIDIVEIS** colidiveis, char tipo, BLOCO* bloco)
 //Função chamada uma única vez, lê o mapa.txt e assinala nas estruturas correspondentes
 void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLIDIVEIS** empurraveis)
 {
-    COLIDIVEIS *empurravel, *colidivel;
+    COLIDIVEIS *empurravel, *colidivel, *aux;
     empurravel = *empurraveis;
     colidivel = *colidiveis;
     SetRandomSeed(time(NULL));
@@ -152,6 +152,10 @@ void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLI
                                 mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO,TAMANHO};
                                 mapa_atual->botoes_restantes++;
                             }
+                            else if(mapa_atual->matriz[j][k] == ' ')
+                            {
+                                ;
+                            }
                 else
                 {
                             mapa_atual->blocos[j][k].transicao = 0;
@@ -201,6 +205,7 @@ void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLI
             }
         }
     }
+
     *empurraveis = empurravel;
     *colidiveis = colidivel;
     return;
@@ -352,6 +357,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
     caixas = NULL;
     sprintf(mapa_nome, "sala%d.txt", jogador->sala);
     mapa_load(mapa_nome, &mapa_atual, &colidiveis, &caixas);
+
     while(true)
     {
         Musica(crumbling_castle, *musica);
@@ -362,7 +368,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
         for(j = 0; j < LINHAS; j++){
                 for(k = 0; k < COLUNAS; k++)
                 {
-                    if(mapa_atual.matriz[j][k] == '*' || mapa_atual.matriz[j][k] == '+')
+                    if(mapa_atual.matriz[j][k] == '*' || mapa_atual.matriz[j][k] == '+' || mapa_atual.matriz[j][k] == '0')
                     {
                         DrawTexture(mapa_atual.blocos[j][k].textura, TAMANHO * k, TAMANHO * j, RAYWHITE);
                     }
@@ -398,8 +404,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                          mapa_atual.matriz[j][k] == '<' ||
                           mapa_atual.matriz[j][k] == '|'||
                             mapa_atual.matriz[j][k] == '{'||
-                             mapa_atual.matriz[j][k] == '}'||
-                              mapa_atual.matriz[j][k] == '0'
+                             mapa_atual.matriz[j][k] == '}'
                           )
                     {
                         DrawTexture(mapa_atual.blocos[j][k].textura, TAMANHO * k, TAMANHO * j, RAYWHITE);
@@ -760,7 +765,6 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
 
 
         EndDrawing();
-
         empurrar(&mapa_atual, caixas);
         if(mapa_atual.botoes_restantes == 0)
         {
