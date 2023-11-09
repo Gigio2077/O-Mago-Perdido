@@ -270,14 +270,26 @@ int podemover(JOGADOR jogador, COLIDIVEIS* colidiveis, COLIDIVEIS** empurraveis)
     return colidiu;
 }
 
-//int testar_botao()
+int testar_botao(MAPA* mapa_atual, BLOCO caixa_atual ){
+
+    if(mapa_atual->matriz[(int)(caixa_atual.tamanho.y / TAMANHO)][(int)(caixa_atual.tamanho.x / TAMANHO)] == '0'){
+        printf("a");
+        return 1;
+    }
+    else
+        return 0;
+
+}
 
 void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas)
 {
     COLIDIVEIS* aux;
     for(aux = caixas; aux != NULL; aux = aux->prox)
     {
-        if(aux->bloco->transicao != 0 && aux->bloco->transicao != -1)
+
+        if (aux->bloco->transicao == -1){
+        }
+        else if(aux->bloco->transicao != 0 )
         {
             switch(aux->bloco->transicaosentido)
             {
@@ -287,7 +299,7 @@ void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas)
                     if(aux->bloco->transicao == 9 )
                     {
                         aux->bloco->transicao = 0;
-                        //testar_botao()
+                        if(testar_botao(mapa_atual,*(aux->bloco))){aux->bloco->transicao = -1;}
                     }
                     break;
                 case 's':
@@ -296,7 +308,7 @@ void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas)
                     if(aux->bloco->transicao == 9)
                     {
                         aux->bloco->transicao = 0;
-                        //testar_botao()
+                        if(testar_botao(mapa_atual,*(aux->bloco))){aux->bloco->transicao = -1;}
                     }
                     break;
                 case 'l':
@@ -305,7 +317,7 @@ void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas)
                     if(aux->bloco->transicao == 9)
                     {
                         aux->bloco->transicao = 0;
-                        //testar_botao()
+                        if(testar_botao(mapa_atual,*(aux->bloco))){aux->bloco->transicao = -1;}
                     }
                     break;
                 case 'o':
@@ -314,7 +326,7 @@ void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas)
                     if(aux->bloco->transicao == 9)
                     {
                         aux->bloco->transicao = 0;
-                        //testar_botao()
+                        if(testar_botao(mapa_atual,*(aux->bloco))){aux->bloco->transicao = -1;}
                     }
                     break;
             }
@@ -465,21 +477,27 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                     }
                     else if(empurraveis->prox == NULL || empurraveis->bloco->transicao == 0)
                     {
-                        empurraveis->bloco->transicao = 1;
-                        empurraveis->bloco->transicaosentido = 'n';
+                        if(empurraveis->bloco->transicao != -1){
+                            empurraveis->bloco->transicao = 1;
+                            empurraveis->bloco->transicaosentido = 'n';
+                        }
                     }
                     else
                     {
                         distancia = jogador->x % 32;
                         if(distancia <= 16)
                         {
+                            if(empurraveis->bloco->transicao != -1){
                             empurraveis->bloco->transicao = 1;
                             empurraveis->bloco->transicaosentido = 'n';
+                            }
                         }
                         else
                         {
+                            if(empurraveis->bloco->transicao != -1){
                             empurraveis->prox->bloco->transicao = 1;
                             empurraveis->prox->bloco->transicaosentido = 'n';
+                            }
                         }
 
 
@@ -493,20 +511,27 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                     }
                     else if(empurraveis->prox == NULL || empurraveis->bloco->transicao == 0)
                     {
+                        if(empurraveis->bloco->transicao != -1){
                         empurraveis->bloco->transicao = 1;
-                        empurraveis->bloco->transicaosentido = 's';                    }
+                        empurraveis->bloco->transicaosentido = 's';
+                        }
+                    }
                     else
                     {
                         distancia = jogador->x % 32;
                         if(distancia <= 16)
                         {
+                            if(empurraveis->bloco->transicao != -1){
                             empurraveis->bloco->transicao = 1;
                             empurraveis->bloco->transicaosentido = 's';
+                            }
                         }
                         else
                         {
+                            if(empurraveis->bloco->transicao != -1){
                             empurraveis->prox->bloco->transicao = 1;
                             empurraveis->prox->bloco->transicaosentido = 's';
+                            }
                         }
 
 
@@ -520,21 +545,27 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                     }
                     else if(empurraveis->prox == NULL  || empurraveis->bloco->transicao == 0)
                     {
+                        if(empurraveis->bloco->transicao != -1){
                         empurraveis->bloco->transicao = 1;
                         empurraveis->bloco->transicaosentido = 'l';
+                        }
                     }
                     else
                     {
                         distancia = jogador->y % 32;
                         if(distancia <= 16)
                         {
+                            if(empurraveis->bloco->transicao != -1){
                             empurraveis->bloco->transicao = 1;
                             empurraveis->bloco->transicaosentido = 'l';
+                            }
                         }
                         else
                         {
+                            if(empurraveis->bloco->transicao != -1){
                             empurraveis->prox->bloco->transicao = 1;
                             empurraveis->prox->bloco->transicaosentido = 'l';
+                            }
                         }
                     }
                     break;
@@ -546,21 +577,27 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                     }
                     else if(empurraveis->prox == NULL || empurraveis->bloco->transicao == 0)
                     {
+                        if(empurraveis->bloco->transicao != -1){
                         empurraveis->bloco->transicao = 1;
                         empurraveis->bloco->transicaosentido = 'o';
+                        }
                     }
                     else
                     {
                         distancia = jogador->y % 32;
                         if(distancia <= 16)
                         {
+                            if(empurraveis->bloco->transicao != -1){
                             empurraveis->bloco->transicao = 1;
                             empurraveis->bloco->transicaosentido = 'o';
+                            }
                         }
                         else
                         {
+                            if(empurraveis->bloco->transicao != -1){
                             empurraveis->prox->bloco->transicao = 1;
                             empurraveis->prox->bloco->transicaosentido = 'o';
+                            }
                         }
 
                     }
