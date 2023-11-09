@@ -374,13 +374,14 @@ void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas, Sound botao)
     }
 }
 
-void teleportar(JOGADOR *jogador, COLIDIVEIS *portais, COLIDIVEIS portal)
+void teleportar(JOGADOR *jogador, COLIDIVEIS *portais, COLIDIVEIS portal, Sound teleportado)
 {
     COLIDIVEIS *aux;
     for(aux = portais; aux != NULL; aux = aux->prox)
     {
         if(portal.tipo == aux->tipo && (portal.bloco->tamanho.x != aux->bloco->tamanho.x || portal.bloco->tamanho.y != aux->bloco->tamanho.y))
         {
+            PlaySound(teleportado);
             jogador->x = aux->bloco->tamanho.x;
             jogador->y = aux->bloco->tamanho.y;
         }
@@ -395,6 +396,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
     Sound empurrada = LoadSound("./sfx/empurrada.mp3");
     Sound botao = LoadSound("./sfx/botao.mp3");
     Sound salaclear = LoadSound("./sfx/salaclear.mp3");
+    Sound teleportado = LoadSound("./sfx/teleportado.mp3");
     int j, k, move, distancia;
     MAPA mapa_atual;
     char mapa_nome[15];
@@ -829,7 +831,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
             }
             if(teleportar_de != NULL)
             {
-                teleportar(jogador, portais, *teleportar_de);
+                teleportar(jogador, portais, *teleportar_de, teleportado);
             }
         }
 
