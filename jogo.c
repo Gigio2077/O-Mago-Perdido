@@ -17,7 +17,6 @@ typedef struct bloco {
     Texture2D textura;
     int transicao;  //1 comecou, 8 passos de 4 =32; 9 acabou, 0 nao anda
     char transicaosentido; // n,s,l,o
-
     //TODO:
     //adicionar outros atributos, bloco com interação, etc
 
@@ -89,11 +88,12 @@ void atualiza_colidiveis(COLIDIVEIS** colidiveis, char tipo, BLOCO* bloco)
 }
 
 //Função chamada uma única vez, lê o mapa.txt e assinala nas estruturas correspondentes
-void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLIDIVEIS** empurraveis)
+void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLIDIVEIS** empurraveis, COLIDIVEIS** portais)
 {
-    COLIDIVEIS *empurravel, *colidivel;
+    COLIDIVEIS *empurravel, *colidivel, *portales;
     empurravel = *empurraveis;
     colidivel = *colidiveis;
+    portales = *portais;
     SetRandomSeed(time(NULL));
     char path[256];
     Texture2D grass[10];
@@ -110,6 +110,11 @@ void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLI
         for(int i = 0; i<8; i++){
             sprintf(path, "images/wall%d.png", i);
             wall[i] = LoadTexture(path);
+     }
+    Texture2D portal[4];
+        for(int i = 0; i<4; i++){
+            sprintf(path, "images/portal%d.png", i);
+            portal[i] = LoadTexture(path);
      }
     Texture2D box = LoadTexture("images/box.png");
     Texture2D botao = LoadTexture("images/marca_chao.png");
@@ -139,73 +144,95 @@ void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLI
             for(k = 0; k < COLUNAS; k++)
             {
                 if(mapa_atual->matriz[j][k] == '*')
-                            {
-                                mapa_atual->blocos[j][k].textura = grass[GetRandomValue(0, 9)];
-                            }
-                            else if(mapa_atual->matriz[j][k] == '+')
-                            {
-                                mapa_atual->blocos[j][k].textura = ground[GetRandomValue(0, 9)];
-                            }
-                            else if(mapa_atual->matriz[j][k] == '0')
-                            {
-                                mapa_atual->blocos[j][k].textura = botao;
-                                mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO,TAMANHO};
-                                mapa_atual->botoes_restantes++;
-                            }
-                            else if(mapa_atual->matriz[j][k] == ' ')
-                            {
-                                ;
-                            }
+                {
+                    mapa_atual->blocos[j][k].textura = grass[GetRandomValue(0, 9)];
+                }
+                else if(mapa_atual->matriz[j][k] == '+')
+                {
+                    mapa_atual->blocos[j][k].textura = ground[GetRandomValue(0, 9)];
+                }
+                else if(mapa_atual->matriz[j][k] == '0')
+                {
+                    mapa_atual->blocos[j][k].textura = botao;
+                    mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO,TAMANHO};
+                    mapa_atual->botoes_restantes++;
+                }
+                else if(mapa_atual->matriz[j][k] == ' ' || mapa_atual->matriz[j][k] == 'I')
+                {
+                    ;
+                }
+                else if(mapa_atual->matriz[j][k] == 'W')
+                {
+                    mapa_atual->blocos[j][k].textura = portal[0];
+                    mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO,TAMANHO};
+                    atualiza_colidiveis(&portales, mapa_atual->matriz[j][k], &mapa_atual->blocos[j][k]);
+                }
+                else if(mapa_atual->matriz[j][k] == 'X')
+                {
+                    mapa_atual->blocos[j][k].textura = portal[1];
+                    mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO,TAMANHO};
+                    atualiza_colidiveis(&portales, mapa_atual->matriz[j][k], &mapa_atual->blocos[j][k]);
+                }
+                else if(mapa_atual->matriz[j][k] == 'Y')
+                {
+                    mapa_atual->blocos[j][k].textura = portal[2];
+                    mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO,TAMANHO};
+                    atualiza_colidiveis(&portales, mapa_atual->matriz[j][k], &mapa_atual->blocos[j][k]);
+                }
+                else if(mapa_atual->matriz[j][k] == 'Z')
+                {
+                    mapa_atual->blocos[j][k].textura = portal[3];
+                    mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO,TAMANHO};
+                    atualiza_colidiveis(&portales, mapa_atual->matriz[j][k], &mapa_atual->blocos[j][k]);
+                }
                 else
                 {
-                            mapa_atual->blocos[j][k].transicao = 0;
-                            if(mapa_atual->matriz[j][k] == 'E')
-                            {
-                                mapa_atual->blocos[j][k].textura = box;
-                                mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO,TAMANHO};
-                                atualiza_colidiveis(&empurravel, mapa_atual->matriz[j][k], &mapa_atual->blocos[j][k]);
-                            }
-                            else if(mapa_atual->matriz[j][k] == '=')
-                            {
-                                mapa_atual->blocos[j][k].textura = wall[GetRandomValue(0, 2)];
-                                mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO*2,TAMANHO*2};
+                    mapa_atual->blocos[j][k].transicao = 0;
+                    if(mapa_atual->matriz[j][k] == 'E')
+                    {
+                        mapa_atual->blocos[j][k].textura = box;
+                        mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO,TAMANHO};
+                        atualiza_colidiveis(&empurravel, mapa_atual->matriz[j][k], &mapa_atual->blocos[j][k]);
+                    }
+                    else if(mapa_atual->matriz[j][k] == '=')
+                    {
+                        mapa_atual->blocos[j][k].textura = wall[GetRandomValue(0, 2)];
+                        mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO*2,TAMANHO*2};
 
-                            }
-                            else if(mapa_atual->matriz[j][k] == '<')
-                            {
-                                mapa_atual->blocos[j][k].textura = wall[3];
-                                mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO*2,TAMANHO*2};
+                    }
+                    else if(mapa_atual->matriz[j][k] == '<')
+                    {
+                        mapa_atual->blocos[j][k].textura = wall[3];
+                        mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO*2,TAMANHO*2};
 
-                            }
-                            else if(mapa_atual->matriz[j][k] == '>')
-                            {
-                                mapa_atual->blocos[j][k].textura = wall[4];
-                                mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO*2,TAMANHO*2};
-                            }
-                            //esquerda
-                            else if(mapa_atual->matriz[j][k] == '|')
-                            {
-                                mapa_atual->blocos[j][k].textura = wall[5];
-                                mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO,TAMANHO};
+                    }
+                    else if(mapa_atual->matriz[j][k] == '>')
+                    {
+                        mapa_atual->blocos[j][k].textura = wall[4];
+                        mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO*2,TAMANHO*2};
+                    }
+                    else if(mapa_atual->matriz[j][k] == '|')
+                    {
+                        mapa_atual->blocos[j][k].textura = wall[5];
+                        mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO,TAMANHO};
 
-                            }
-                              else if(mapa_atual->matriz[j][k] == '}')
-                            {
-                                mapa_atual->blocos[j][k].textura = wall[6];
-                                mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO*2,TAMANHO*2};
+                    }
+                      else if(mapa_atual->matriz[j][k] == '}')
+                    {
+                        mapa_atual->blocos[j][k].textura = wall[6];
+                        mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO*2,TAMANHO*2};
 
-                            }  else if(mapa_atual->matriz[j][k] == '{')
-                            {
-                                mapa_atual->blocos[j][k].textura = wall[7];
-                                mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO*2,TAMANHO*2};
-
-                            }
+                    }  else if(mapa_atual->matriz[j][k] == '{')
+                    {
+                        mapa_atual->blocos[j][k].textura = wall[7];
+                        mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO*2,TAMANHO*2};
+                    }
                     atualiza_colidiveis(&colidivel, mapa_atual->matriz[j][k], &mapa_atual->blocos[j][k]);
                 }
             }
         }
     }
-
+    *portais = portales;
     *empurraveis = empurravel;
     *colidiveis = colidivel;
     return;
@@ -273,6 +300,7 @@ int podemover(JOGADOR jogador, COLIDIVEIS* colidiveis, COLIDIVEIS** empurraveis)
             }
             break;
     }
+
     *empurraveis = empurravel;
     return colidiu;
 }
@@ -346,6 +374,20 @@ void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas, Sound botao)
     }
 }
 
+void teleportar(JOGADOR *jogador, COLIDIVEIS *portais, COLIDIVEIS portal)
+{
+    COLIDIVEIS *aux;
+    for(aux = portais; aux != NULL; aux = aux->prox)
+    {
+        if(portal.tipo == aux->tipo && (portal.bloco->tamanho.x != aux->bloco->tamanho.x || portal.bloco->tamanho.y != aux->bloco->tamanho.y))
+        {
+            jogador->x = aux->bloco->tamanho.x;
+            jogador->y = aux->bloco->tamanho.y;
+        }
+    }
+
+}
+
 void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
 {
     Music crumbling_castle = LoadMusicStream("./music/crumbling_castle.mp3");
@@ -357,11 +399,10 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
     MAPA mapa_atual;
     char mapa_nome[15];
     Texture2D grass = LoadTexture("images/grass0.png");
-    COLIDIVEIS *colidiveis = NULL, *caixas  = NULL, *empurraveis  = NULL, *aux  = NULL;
-    COLIDIVEIS* aux2;
-    caixas = NULL;
+    COLIDIVEIS *colidiveis = NULL, *caixas  = NULL, *empurraveis  = NULL, *aux  = NULL, *portais = NULL, *teleportaveis = NULL, *teleportar_de = NULL, *aux2 = NULL, *aux3 = NULL;
+
     sprintf(mapa_nome, "sala%d.txt", jogador->sala);
-    mapa_load(mapa_nome, &mapa_atual, &colidiveis, &caixas);
+    mapa_load(mapa_nome, &mapa_atual, &colidiveis, &caixas, &portais);
 
     while(true)
     {
@@ -377,6 +418,10 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                     {
                         DrawTexture(mapa_atual.blocos[j][k].textura, TAMANHO * k, TAMANHO * j, RAYWHITE);
                     }
+                    else if(mapa_atual.matriz[j][k] == ' ')
+                    {
+
+                    }
                     else if(mapa_atual.matriz[j][k] == 'I')
                     {
                         jogador->x = k * TAMANHO;
@@ -389,10 +434,6 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                         mapa_atual.blocos[j][k].textura = grass;
                         DrawTexture(grass, TAMANHO * k, TAMANHO * j, RAYWHITE);
                     }
-                    else if(mapa_atual.matriz[j][k] == ' ')
-                    {
-
-                    }
                     else
                     {
                         DrawTexture(grass, TAMANHO * k, TAMANHO * j, RAYWHITE);
@@ -400,26 +441,13 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                 }
 
         }
-
-        for(j = 0; j < LINHAS; j++){
-                for(k = 0; k < COLUNAS; k++)
-                {
-                    if(mapa_atual.matriz[j][k] == '=' ||
-                        mapa_atual.matriz[j][k] == '>' ||
-                         mapa_atual.matriz[j][k] == '<' ||
-                          mapa_atual.matriz[j][k] == '|'||
-                            mapa_atual.matriz[j][k] == '{'||
-                             mapa_atual.matriz[j][k] == '}'
-                          )
-                    {
-                        DrawTexture(mapa_atual.blocos[j][k].textura, TAMANHO * k, TAMANHO * j, RAYWHITE);
-                    }
-                    else if(mapa_atual.matriz[j][k] == 'E')
-                    {
-                        DrawTexture(mapa_atual.blocos[j][k].textura, mapa_atual.blocos[j][k].tamanho.x, mapa_atual.blocos[j][k].tamanho.y, RAYWHITE);
-                    }
-                }
-
+        for(aux = colidiveis; aux != NULL; aux = aux->prox)
+        {
+            DrawTexture(aux->bloco->textura, aux->bloco->tamanho.x, aux->bloco->tamanho.y, RAYWHITE);
+        }
+        for(aux = portais; aux != NULL; aux = aux->prox)
+        {
+            DrawTexture(aux->bloco->textura, aux->bloco->tamanho.x, aux->bloco->tamanho.y, RAYWHITE);
         }
 
         DrawTextureRec(jogador->skin, (Rectangle){TAMANHO * (jogador->contador / 8), TAMANHO * jogador->animacao, TAMANHO * jogador->direcao, TAMANHO}, (Vector2){jogador->x, jogador->y}, WHITE);
@@ -775,11 +803,54 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
 
         }
 
+        if(IsKeyPressed(KEY_Z))
+        {
+            teleportar_de = NULL;
+            for(aux = portais; aux != NULL; aux = aux->prox)
+            {
+                if(CheckCollisionRecs((Rectangle){jogador->x, jogador->y, TAMANHO, TAMANHO}, aux->bloco->tamanho))
+                {
+                    atualiza_colidiveis(&teleportaveis, aux->tipo, aux->bloco);
+                }
+            }
+            for(aux = teleportaveis; aux != NULL; aux = aux->prox)
+            {
+                if(teleportar_de == NULL)
+                {
+                    teleportar_de = aux;
+                }
+                else
+                {
+                    if((abs(jogador->x - aux->bloco->tamanho.x) + abs(jogador->y - aux->bloco->tamanho.y)) < (abs(jogador->x - teleportar_de->bloco->tamanho.x) + abs(jogador->y - teleportar_de->bloco->tamanho.y)))
+                    {
+                        teleportar_de = aux;
+                    }
+                }
+            }
+            if(teleportar_de != NULL)
+            {
+                teleportar(jogador, portais, *teleportar_de);
+            }
+        }
+
         if(*drawgrid == 1)
         {
-            for(aux = colidiveis; aux != NULL; aux = aux->prox)
+            if(IsKeyPressed(KEY_C))
             {
-                DrawRectangleRec(aux->bloco->tamanho, WHITE);
+                if(aux3 == NULL)
+                {
+                    aux3 = colidiveis;
+                }
+                else
+                {
+                    aux3 = aux3->prox;
+
+                }
+            }
+            if(aux3 != NULL)
+            {
+                DrawRectangleRec(aux3->bloco->tamanho, WHITE);
+                printf("\n%c , %lf , %lf",aux3->tipo, aux3->bloco->tamanho.x, aux3->bloco->tamanho.y);
             }
             draw_grid();
         }
