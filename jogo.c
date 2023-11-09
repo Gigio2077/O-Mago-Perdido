@@ -346,7 +346,6 @@ void testar_botao(MAPA* mapa_atual, BLOCO caixa_atual, Sound botao){
                 mapa_atual->botoes_restantes += 1;
             break;
     }
-    printf("%d",mapa_atual->botoes_restantes);
 }
 
 void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas, Sound botao)
