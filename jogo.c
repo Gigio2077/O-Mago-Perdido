@@ -374,18 +374,32 @@ void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas, Sound botao)
     }
 }
 
-void teleportar(JOGADOR *jogador, COLIDIVEIS *portais, COLIDIVEIS portal, Sound teleportado)
+void teleportar(JOGADOR *jogador, COLIDIVEIS *portais, COLIDIVEIS portal, Sound teleportado, COLIDIVEIS *colidiveis)
 {
-    COLIDIVEIS *aux;
+    int teleportavel = 1;
+    COLIDIVEIS *aux, *aux2;
+
     for(aux = portais; aux != NULL; aux = aux->prox)
     {
         if(portal.tipo == aux->tipo && (portal.bloco->tamanho.x != aux->bloco->tamanho.x || portal.bloco->tamanho.y != aux->bloco->tamanho.y))
         {
-            PlaySound(teleportado);
-            jogador->x = aux->bloco->tamanho.x;
-            jogador->y = aux->bloco->tamanho.y;
+            for(aux2 = colidiveis; aux2 != NULL; aux2 = aux2->prox)
+            {
+                if(CheckCollisionRecs(aux->bloco->tamanho, aux2->bloco->tamanho) || CheckCollisionRecs(portal.bloco->tamanho, aux2->bloco->tamanho))
+                {
+                    teleportavel = 0;
+                }
+            }
+            if(teleportavel)
+            {
+                PlaySound(teleportado);
+                jogador->x = aux->bloco->tamanho.x;
+                jogador->y = aux->bloco->tamanho.y;
+            }
+            return;
         }
     }
+
 
 }
 
@@ -443,11 +457,11 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                 }
 
         }
-        for(aux = colidiveis; aux != NULL; aux = aux->prox)
+        for(aux = portais; aux != NULL; aux = aux->prox)
         {
             DrawTexture(aux->bloco->textura, aux->bloco->tamanho.x, aux->bloco->tamanho.y, RAYWHITE);
         }
-        for(aux = portais; aux != NULL; aux = aux->prox)
+        for(aux = colidiveis; aux != NULL; aux = aux->prox)
         {
             DrawTexture(aux->bloco->textura, aux->bloco->tamanho.x, aux->bloco->tamanho.y, RAYWHITE);
         }
@@ -808,6 +822,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
         if(IsKeyPressed(KEY_Z))
         {
             teleportar_de = NULL;
+            teleportaveis = NULL;
             for(aux = portais; aux != NULL; aux = aux->prox)
             {
                 if(CheckCollisionRecs((Rectangle){jogador->x, jogador->y, TAMANHO, TAMANHO}, aux->bloco->tamanho))
@@ -831,7 +846,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
             }
             if(teleportar_de != NULL)
             {
-                teleportar(jogador, portais, *teleportar_de, teleportado);
+                teleportar(jogador, portais, *teleportar_de, teleportado, colidiveis);
             }
         }
 
