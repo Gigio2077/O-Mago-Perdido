@@ -15,8 +15,8 @@
 typedef struct bloco {
     Rectangle tamanho; //Rectangle(double x, double y, double width, double height)
     Texture2D textura;
-    int transicao;
-    char transicaosentido;
+    int transicao;  //1 comecou, 8 passos de 4 =32; 9 acabou, 0 nao anda
+    char transicaosentido; // n,s,l,o
 
     //TODO:
     //adicionar outros atributos, bloco com interação, etc
@@ -278,8 +278,6 @@ void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas)
     {
         if(aux->bloco->transicao != 0)
         {
-
-
             switch(aux->bloco->transicaosentido)
             {
                 case 'n':
@@ -288,6 +286,7 @@ void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas)
                     if(aux->bloco->transicao == 9 )
                     {
                         aux->bloco->transicao = 0;
+                        //testar_botao()
                     }
                     break;
                 case 's':
@@ -296,6 +295,7 @@ void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas)
                     if(aux->bloco->transicao == 9)
                     {
                         aux->bloco->transicao = 0;
+                        //testar_botao()
                     }
                     break;
                 case 'l':
@@ -304,6 +304,7 @@ void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas)
                     if(aux->bloco->transicao == 9)
                     {
                         aux->bloco->transicao = 0;
+                        //testar_botao()
                     }
                     break;
                 case 'o':
@@ -312,10 +313,13 @@ void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas)
                     if(aux->bloco->transicao == 9)
                     {
                         aux->bloco->transicao = 0;
+                        //testar_botao()
                     }
                     break;
             }
         }
+
+
     }
 }
 
