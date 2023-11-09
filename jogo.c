@@ -339,6 +339,7 @@ void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas)
 void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
 {
     Music crumbling_castle = LoadMusicStream("./music/crumbling_castle.mp3");
+    Texture background = LoadTexture("./images/background.png");
     int j, k, distancia;
     MAPA mapa_atual;
     char mapa_nome[15];
@@ -353,6 +354,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
         Musica(crumbling_castle, *musica);
         BeginDrawing();
         ClearBackground(WHITE);
+        DrawTexture(background, 0, 0, WHITE);
         //laço principal que desenha as texturas
         for(j = 0; j < LINHAS; j++){
                 for(k = 0; k < COLUNAS; k++)
