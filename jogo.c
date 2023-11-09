@@ -88,12 +88,13 @@ void atualiza_colidiveis(COLIDIVEIS** colidiveis, char tipo, BLOCO* bloco)
 }
 
 //Função chamada uma única vez, lê o mapa.txt e assinala nas estruturas correspondentes
-void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLIDIVEIS** empurraveis, COLIDIVEIS** portais)
+void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLIDIVEIS** empurraveis, COLIDIVEIS** portais, COLIDIVEIS** gelo)
 {
-    COLIDIVEIS *empurravel, *colidivel, *portales;
+    COLIDIVEIS *empurravel, *colidivel, *portales, *gelos;
     empurravel = *empurraveis;
     colidivel = *colidiveis;
     portales = *portais;
+    gelos = *gelo;
     SetRandomSeed(time(NULL));
     char path[256];
     Texture2D grass[10];
@@ -118,7 +119,7 @@ void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLI
      }
     Texture2D box = LoadTexture("images/box.png");
     Texture2D botao = LoadTexture("images/marca_chao.png");
-
+    Texture2D cubo =  LoadTexture("images/icecube.png");
     FILE* arquivo_mapa;
     arquivo_mapa = fopen(mapa_nome, "r");
 
@@ -233,11 +234,19 @@ void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLI
                         mapa_atual->blocos[j][k].textura = wall[8];
                         mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO,TAMANHO};
                     }
+                    else if(mapa_atual->matriz[j][k] == 'G')
+                    {
+                        mapa_atual->blocos[j][k].textura = cubo;
+                        mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO,TAMANHO};
+                        atualiza_colidiveis(&gelos, mapa_atual->matriz[j][k], &mapa_atual->blocos[j][k]);
+
+                    }
                     atualiza_colidiveis(&colidivel, mapa_atual->matriz[j][k], &mapa_atual->blocos[j][k]);
                 }
             }
         }
     }
+    *gelo = gelos;
     *portais = portales;
     *empurraveis = empurravel;
     *colidiveis = colidivel;
@@ -311,18 +320,33 @@ int podemover(JOGADOR jogador, COLIDIVEIS* colidiveis, COLIDIVEIS** empurraveis)
     return colidiu;
 }
 
-int testar_botao(MAPA* mapa_atual, BLOCO caixa_atual, Sound botao){
+void testar_botao(MAPA* mapa_atual, BLOCO caixa_atual, Sound botao){
 
     if(mapa_atual->matriz[(int)(caixa_atual.tamanho.y / TAMANHO)][(int)(caixa_atual.tamanho.x / TAMANHO)] == '0')
     {
         PlaySound(botao);
-        mapa_atual->botoes_restantes--;
-        printf("%d",mapa_atual->botoes_restantes);
-        return 1;
+        mapa_atual->botoes_restantes -= 1;
     }
-    else
-        return 0;
-
+    switch(caixa_atual.transicaosentido)
+    {
+        case 'n':
+            if(mapa_atual->matriz[(int)((caixa_atual.tamanho.y + TAMANHO) / TAMANHO)][(int)(caixa_atual.tamanho.x / TAMANHO)] == '0')
+                mapa_atual->botoes_restantes += 1;
+            break;
+        case 's':
+            if(mapa_atual->matriz[(int)((caixa_atual.tamanho.y - TAMANHO)/ TAMANHO)][(int)(caixa_atual.tamanho.x / TAMANHO)] == '0')
+                mapa_atual->botoes_restantes += 1;
+            break;
+        case 'l':
+            if(mapa_atual->matriz[(int)(caixa_atual.tamanho.y / TAMANHO)][(int)((caixa_atual.tamanho.x - TAMANHO)/ TAMANHO)] == '0')
+                mapa_atual->botoes_restantes += 1;
+            break;
+        case 'o':
+            if(mapa_atual->matriz[(int)(caixa_atual.tamanho.y / TAMANHO)][(int)((caixa_atual.tamanho.x + TAMANHO)/ TAMANHO)] == '0')
+                mapa_atual->botoes_restantes += 1;
+            break;
+    }
+    printf("%d",mapa_atual->botoes_restantes);
 }
 
 void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas, Sound botao)
@@ -339,40 +363,22 @@ void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas, Sound botao)
             {
                 case 'n':
                     aux->bloco->tamanho.y -= 4;
-                    aux->bloco->transicao += 1;
-                    if(aux->bloco->transicao == 9 )
-                    {
-                        aux->bloco->transicao = 0;
-                        if(testar_botao(mapa_atual,*(aux->bloco), botao)){aux->bloco->transicao = -1;}
-                    }
                     break;
                 case 's':
                     aux->bloco->tamanho.y += 4;
-                    aux->bloco->transicao += 1;
-                    if(aux->bloco->transicao == 9)
-                    {
-                        aux->bloco->transicao = 0;
-                        if(testar_botao(mapa_atual,*(aux->bloco), botao)){aux->bloco->transicao = -1;}
-                    }
                     break;
                 case 'l':
                     aux->bloco->tamanho.x += 4;
-                    aux->bloco->transicao += 1;
-                    if(aux->bloco->transicao == 9)
-                    {
-                        aux->bloco->transicao = 0;
-                        if(testar_botao(mapa_atual,*(aux->bloco), botao)){aux->bloco->transicao = -1;}
-                    }
                     break;
                 case 'o':
                     aux->bloco->tamanho.x -= 4;
-                    aux->bloco->transicao += 1;
-                    if(aux->bloco->transicao == 9)
-                    {
-                        aux->bloco->transicao = 0;
-                        if(testar_botao(mapa_atual,*(aux->bloco), botao)){aux->bloco->transicao = -1;}
-                    }
                     break;
+            }
+            aux->bloco->transicao += 1;
+            if(aux->bloco->transicao == 9 )
+            {
+                aux->bloco->transicao = 0;
+                testar_botao(mapa_atual,*(aux->bloco), botao);
             }
         }
 
@@ -421,10 +427,10 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
     MAPA mapa_atual;
     char mapa_nome[15];
     Texture2D grass = LoadTexture("images/grass0.png");
-    COLIDIVEIS *colidiveis = NULL, *caixas  = NULL, *empurraveis  = NULL, *aux  = NULL, *portais = NULL, *teleportaveis = NULL, *teleportar_de = NULL, *aux2 = NULL, *aux3 = NULL;
+    COLIDIVEIS *colidiveis = NULL, *caixas  = NULL, *empurraveis  = NULL, *aux  = NULL, *portais = NULL, *teleportaveis = NULL, *teleportar_de = NULL, *gelo = NULL, *aux2 = NULL, *aux3 = NULL;
 
     sprintf(mapa_nome, "sala%d.txt", jogador->sala);
-    mapa_load(mapa_nome, &mapa_atual, &colidiveis, &caixas, &portais);
+    mapa_load(mapa_nome, &mapa_atual, &colidiveis, &caixas, &portais, &gelo);
 
     while(true)
     {
