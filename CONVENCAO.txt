@@ -5,8 +5,7 @@ paredes:
 < parede termina esquerda 64x64
 > parede termina a direita 64x64
 = parede comum (3 texturas diferentes, para ficar mais bonito) 64x64
-] parede fina a esquerda 32x64
-[ parede fina a direita 32x64
+| parede fina a esquerda 32x32
 { parede comum com fina a direita 64x64
 } parede comum com fina a esquerda 64x64
 
