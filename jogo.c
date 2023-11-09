@@ -218,7 +218,7 @@ int podemover(JOGADOR jogador, COLIDIVEIS* colidiveis, COLIDIVEIS** empurraveis)
         case 'n':
             for(aux = colidiveis; aux != NULL; aux = aux->prox)
             {
-                if(CheckCollisionRecs((Rectangle){jogador.x, jogador.y - 4, TAMANHO, 4}, aux->bloco->tamanho))
+                if(CheckCollisionRecs((Rectangle){jogador.x + 4, jogador.y, TAMANHO - 8, 4}, aux->bloco->tamanho))
                 {
                     colidiu = 0;
                     if(aux->tipo == 'E')
@@ -231,7 +231,7 @@ int podemover(JOGADOR jogador, COLIDIVEIS* colidiveis, COLIDIVEIS** empurraveis)
         case 's':
             for(aux = colidiveis; aux != NULL; aux = aux->prox)
             {
-                if(CheckCollisionRecs((Rectangle){jogador.x, jogador.y + TAMANHO, TAMANHO, 4}, aux->bloco->tamanho))
+                if(CheckCollisionRecs((Rectangle){jogador.x + 4, jogador.y + TAMANHO - 4, TAMANHO - 8, 4}, aux->bloco->tamanho))
                 {
                     colidiu = 0;
                     if(aux->tipo == 'E')
@@ -244,7 +244,7 @@ int podemover(JOGADOR jogador, COLIDIVEIS* colidiveis, COLIDIVEIS** empurraveis)
         case 'l':
             for(aux = colidiveis; aux != NULL; aux = aux->prox)
             {
-                if(CheckCollisionRecs((Rectangle){jogador.x + TAMANHO, jogador.y, 4, TAMANHO}, aux->bloco->tamanho))
+                if(CheckCollisionRecs((Rectangle){jogador.x + TAMANHO - 4, jogador.y + 4, 4, TAMANHO - 8}, aux->bloco->tamanho))
                 {
                     colidiu = 0;
                     if(aux->tipo == 'E')
@@ -257,7 +257,7 @@ int podemover(JOGADOR jogador, COLIDIVEIS* colidiveis, COLIDIVEIS** empurraveis)
         case 'o':
             for(aux = colidiveis; aux != NULL; aux = aux->prox)
             {
-                if(CheckCollisionRecs((Rectangle){jogador.x - 4, jogador.y, 4, TAMANHO}, aux->bloco->tamanho))
+                if(CheckCollisionRecs((Rectangle){jogador.x, jogador.y + 4, 4, TAMANHO - 8}, aux->bloco->tamanho))
                 {
                     colidiu = 0;
                     if(aux->tipo == 'E')
@@ -275,7 +275,6 @@ int podemover(JOGADOR jogador, COLIDIVEIS* colidiveis, COLIDIVEIS** empurraveis)
 int testar_botao(MAPA* mapa_atual, BLOCO caixa_atual ){
 
     if(mapa_atual->matriz[(int)(caixa_atual.tamanho.y / TAMANHO)][(int)(caixa_atual.tamanho.x / TAMANHO)] == '0'){
-        printf("a");
         mapa_atual->botoes_restantes--;
         printf("%d",mapa_atual->botoes_restantes);
         return 1;
@@ -349,6 +348,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
     char mapa_nome[15];
     Texture2D grass = LoadTexture("images/grass0.png");
     COLIDIVEIS *colidiveis = NULL, *caixas  = NULL, *empurraveis  = NULL, *aux  = NULL;
+    COLIDIVEIS* aux2;
     caixas = NULL;
     sprintf(mapa_nome, "sala%d.txt", jogador->sala);
     mapa_load(mapa_nome, &mapa_atual, &colidiveis, &caixas);
@@ -423,6 +423,12 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
             EndDrawing();
             BeginDrawing();
             EndDrawing();
+            for(aux = colidiveis; aux != NULL;)
+            {
+                aux2 = aux->prox;
+                free(aux);
+                aux = aux2;
+            }
             break;
         }
         else if(IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A))
@@ -762,6 +768,12 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
             EndDrawing();
             BeginDrawing();
             EndDrawing();
+            for(aux = colidiveis; aux != NULL;)
+            {
+                aux2 = aux->prox;
+                free(aux);
+                aux = aux2;
+            }
             break;
         }
     }
