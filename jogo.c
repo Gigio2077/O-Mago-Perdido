@@ -270,13 +270,14 @@ int podemover(JOGADOR jogador, COLIDIVEIS* colidiveis, COLIDIVEIS** empurraveis)
     return colidiu;
 }
 
+//int testar_botao()
 
 void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas)
 {
     COLIDIVEIS* aux;
     for(aux = caixas; aux != NULL; aux = aux->prox)
     {
-        if(aux->bloco->transicao != 0)
+        if(aux->bloco->transicao != 0 && aux->bloco->transicao != -1)
         {
             switch(aux->bloco->transicaosentido)
             {
