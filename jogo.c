@@ -58,8 +58,8 @@ typedef struct Jogador //Caracteristicas do jogador
 	int contador; //Contagem para animacoes
 	int animacao; //Animacao a ser utilizada baseado no que o jogador esta fazendo
 	int direcao; //Pode ser -1 ou 1, se o jogador está virado pra esquerda ou direita
+	int sala; //Sala atual
 	char direcaoaux; //Pode ser n s l o
-    int sala[2]; //Numeros que representam coordenada da sala
     int nao_escapou; //Indica se o jogador venceu o jogo
     Texture skin; //Textura de Jogador
 } JOGADOR;
@@ -319,7 +319,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
     COLIDIVEIS *colidiveis, *caixas, *empurraveis;
     caixas = NULL;
     empurraveis = NULL;
-    sprintf(mapa_nome, "sala%d%d.txt", jogador->sala[0], jogador->sala[1]);
+    sprintf(mapa_nome, "sala%d.txt", jogador->sala);
     colidiveis = mapa_load(mapa_nome, &mapa_atual, colidiveis, &caixas);
     while(true)
     {
@@ -333,6 +333,18 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                     if(mapa_atual.matriz[j][k] == '*' || mapa_atual.matriz[j][k] == '+')
                     {
                         DrawTexture(mapa_atual.blocos[j][k].textura, TAMANHO * k, TAMANHO * j, RAYWHITE);
+                    }
+                    else if(mapa_atual.matriz[j][k] == 'I')
+                    {
+                        jogador->x = k * TAMANHO;
+                        jogador->y = j * TAMANHO;
+                        jogador->contador  = 0;
+                        jogador->animacao = 0;
+                        jogador->direcao = 1;
+                        jogador->direcaoaux = 'l';
+                        mapa_atual.matriz[j][k] = '*';
+                        mapa_atual.blocos[j][k].textura = grass;
+                        DrawTexture(grass, TAMANHO * k, TAMANHO * j, RAYWHITE);
                     }
                     else
                     {
@@ -368,6 +380,13 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
         if(IsKeyPressed(KEY_ESCAPE))
         {
             Config(musica, drawgrid);
+        }
+        else if(IsKeyPressed(KEY_R))
+        {
+            EndDrawing();
+            BeginDrawing();
+            EndDrawing();
+            break;
         }
         else if(IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A))
         {
@@ -538,34 +557,6 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
 
         EndDrawing();
 
-        if(jogador->x < -16)
-        {
-            jogador->x = 1568;
-            jogador->y = 448;
-            jogador->sala[0] -= 1;
-            break;
-        }
-        else if(jogador->y < -16)
-        {
-            jogador->x = 800;
-            jogador->y = 864;
-            jogador->sala[1] -= 1;
-            break;
-        }
-        else if(jogador->x > 1584)
-        {
-            jogador->x = 0;
-            jogador->y = 448;
-            jogador->sala[0] += 1;
-            break;
-        }
-        else if(jogador->y > 880)
-        {
-            jogador->x = 800;
-            jogador->y = 0;
-            jogador->sala[1] += 1;
-            break;
-        }
         empurrar(&mapa_atual, caixas);
     }
 }
@@ -573,15 +564,8 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
 void inicializar(int *musica, char* skin_atual, int* drawgrid)
 {
     JOGADOR personagem;
-    personagem.x = X_INICIAL;
-    personagem.y = Y_INICIAL;
     personagem.velocidade = VELOCIDADE_PADRAO;
-    personagem.contador  = 0;
-    personagem.animacao = 0;
-    personagem.direcao = 1;
-    personagem.direcaoaux = 'l';
-    personagem.sala[0] = 5;
-    personagem.sala[1] = 5;
+    personagem.sala = 0;
     personagem.nao_escapou = 1;
     personagem.skin = LoadTexture(skin_atual);
     while(personagem.nao_escapou)
