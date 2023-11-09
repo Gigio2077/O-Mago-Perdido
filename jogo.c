@@ -91,7 +91,7 @@ void atualiza_colidiveis(COLIDIVEIS** colidiveis, char tipo, BLOCO* bloco)
 //Função chamada uma única vez, lê o mapa.txt e assinala nas estruturas correspondentes
 void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLIDIVEIS** empurraveis)
 {
-    COLIDIVEIS *empurravel, *colidivel, *aux;
+    COLIDIVEIS *empurravel, *colidivel;
     empurravel = *empurraveis;
     colidivel = *colidiveis;
     SetRandomSeed(time(NULL));
@@ -277,9 +277,11 @@ int podemover(JOGADOR jogador, COLIDIVEIS* colidiveis, COLIDIVEIS** empurraveis)
     return colidiu;
 }
 
-int testar_botao(MAPA* mapa_atual, BLOCO caixa_atual ){
+int testar_botao(MAPA* mapa_atual, BLOCO caixa_atual, Sound botao){
 
-    if(mapa_atual->matriz[(int)(caixa_atual.tamanho.y / TAMANHO)][(int)(caixa_atual.tamanho.x / TAMANHO)] == '0'){
+    if(mapa_atual->matriz[(int)(caixa_atual.tamanho.y / TAMANHO)][(int)(caixa_atual.tamanho.x / TAMANHO)] == '0')
+    {
+        PlaySound(botao);
         mapa_atual->botoes_restantes--;
         printf("%d",mapa_atual->botoes_restantes);
         return 1;
@@ -289,7 +291,7 @@ int testar_botao(MAPA* mapa_atual, BLOCO caixa_atual ){
 
 }
 
-void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas)
+void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas, Sound botao)
 {
     COLIDIVEIS* aux;
     for(aux = caixas; aux != NULL; aux = aux->prox)
@@ -307,7 +309,7 @@ void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas)
                     if(aux->bloco->transicao == 9 )
                     {
                         aux->bloco->transicao = 0;
-                        if(testar_botao(mapa_atual,*(aux->bloco))){aux->bloco->transicao = -1;}
+                        if(testar_botao(mapa_atual,*(aux->bloco), botao)){aux->bloco->transicao = -1;}
                     }
                     break;
                 case 's':
@@ -316,7 +318,7 @@ void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas)
                     if(aux->bloco->transicao == 9)
                     {
                         aux->bloco->transicao = 0;
-                        if(testar_botao(mapa_atual,*(aux->bloco))){aux->bloco->transicao = -1;}
+                        if(testar_botao(mapa_atual,*(aux->bloco), botao)){aux->bloco->transicao = -1;}
                     }
                     break;
                 case 'l':
@@ -325,7 +327,7 @@ void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas)
                     if(aux->bloco->transicao == 9)
                     {
                         aux->bloco->transicao = 0;
-                        if(testar_botao(mapa_atual,*(aux->bloco))){aux->bloco->transicao = -1;}
+                        if(testar_botao(mapa_atual,*(aux->bloco), botao)){aux->bloco->transicao = -1;}
                     }
                     break;
                 case 'o':
@@ -334,7 +336,7 @@ void empurrar(MAPA* mapa_atual, COLIDIVEIS* caixas)
                     if(aux->bloco->transicao == 9)
                     {
                         aux->bloco->transicao = 0;
-                        if(testar_botao(mapa_atual,*(aux->bloco))){aux->bloco->transicao = -1;}
+                        if(testar_botao(mapa_atual,*(aux->bloco), botao)){aux->bloco->transicao = -1;}
                     }
                     break;
             }
@@ -348,6 +350,9 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
 {
     Music crumbling_castle = LoadMusicStream("./music/crumbling_castle.mp3");
     Texture background = LoadTexture("./images/background.png");
+    Sound empurrada = LoadSound("./sfx/empurrada.mp3");
+    Sound botao = LoadSound("./sfx/botao.mp3");
+    Sound salaclear = LoadSound("./sfx/salaclear.mp3");
     int j, k, move, distancia;
     MAPA mapa_atual;
     char mapa_nome[15];
@@ -508,6 +513,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                             }
                             if(move)
                             {
+                                PlaySound(empurrada);
                                 empurraveis->bloco->transicao = 1;
                                 empurraveis->bloco->transicaosentido = 'n';
                             }
@@ -529,6 +535,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                                 }
                                 if(move)
                                 {
+                                    PlaySound(empurrada);
                                     empurraveis->bloco->transicao = 1;
                                     empurraveis->bloco->transicaosentido = 'n';
                                 }
@@ -547,6 +554,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                                 }
                                 if(move)
                                 {
+                                    PlaySound(empurrada);
                                     empurraveis->prox->bloco->transicao = 1;
                                     empurraveis->prox->bloco->transicaosentido = 'n';
                                 }
@@ -575,6 +583,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                             }
                             if(move)
                             {
+                                PlaySound(empurrada);
                                 empurraveis->bloco->transicao = 1;
                                 empurraveis->bloco->transicaosentido = 's';
                             }
@@ -596,6 +605,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                                 }
                                 if(move)
                                 {
+                                    PlaySound(empurrada);
                                     empurraveis->bloco->transicao = 1;
                                     empurraveis->bloco->transicaosentido = 's';
                                 }
@@ -614,6 +624,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                                 }
                                 if(move)
                                 {
+                                    PlaySound(empurrada);
                                     empurraveis->prox->bloco->transicao = 1;
                                     empurraveis->prox->bloco->transicaosentido = 's';
                                 }
@@ -642,6 +653,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                             }
                             if(move)
                             {
+                                PlaySound(empurrada);
                                 empurraveis->bloco->transicao = 1;
                                 empurraveis->bloco->transicaosentido = 'l';
                             }
@@ -663,6 +675,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                                 }
                                 if(move)
                                 {
+                                    PlaySound(empurrada);
                                     empurraveis->bloco->transicao = 1;
                                     empurraveis->bloco->transicaosentido = 'l';
                                 }
@@ -681,6 +694,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                                 }
                                 if(move)
                                 {
+                                    PlaySound(empurrada);
                                     empurraveis->prox->bloco->transicao = 1;
                                     empurraveis->prox->bloco->transicaosentido = 'l';
                                 }
@@ -707,6 +721,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                             }
                             if(move)
                             {
+                                PlaySound(empurrada);
                                 empurraveis->bloco->transicao = 1;
                                 empurraveis->bloco->transicaosentido = 'o';
                             }
@@ -728,6 +743,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                                 }
                                 if(move)
                                 {
+                                    PlaySound(empurrada);
                                     empurraveis->bloco->transicao = 1;
                                     empurraveis->bloco->transicaosentido = 'o';
                                 }
@@ -746,6 +762,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                                 }
                                 if(move)
                                 {
+                                    PlaySound(empurrada);
                                     empurraveis->prox->bloco->transicao = 1;
                                     empurraveis->prox->bloco->transicaosentido = 'o';
                                 }
@@ -760,14 +777,19 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
 
         if(*drawgrid == 1)
         {
+            for(aux = colidiveis; aux != NULL; aux = aux->prox)
+            {
+                DrawRectangleRec(aux->bloco->tamanho, WHITE);
+            }
             draw_grid();
         }
 
 
         EndDrawing();
-        empurrar(&mapa_atual, caixas);
+        empurrar(&mapa_atual, caixas, botao);
         if(mapa_atual.botoes_restantes == 0)
         {
+            PlaySound(salaclear);
             jogador->sala++;
             EndDrawing();
             BeginDrawing();

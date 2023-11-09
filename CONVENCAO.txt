@@ -1,19 +1,20 @@
 * CHÃO DE GRAMA
 + CHÃO DE PEDRA
-//O PAREDE
+O BOTÃO
+E CAIXA
+(espaço) ÁGUA
 paredes:
 < parede termina esquerda 64x64
 > parede termina a direita 64x64
 = parede comum (3 texturas diferentes, para ficar mais bonito) 64x64
-| parede fina a esquerda 32x32
-{ parede comum com fina a direita 64x64
-} parede comum com fina a esquerda 64x64
+| parede lateral 32x32
+{ parede comum com lateral a direita 64x64
+} parede comum com lateral a esquerda 64x64
 
 
-L BOTÃO QUE ABRE A PORTA PRA PRÓXIMA(S) SALA(S)
+
 A,B,C,D BOTÃO QUE ABRE BLOQUEIO TEMPORARIO
 a,b,c,d BLOQUEIO TEMPORARIO(PAREDE QUE PODE SUMIR QUANDO O BOTÃO ASSOCIADO (MESMA LETRA) FOR CLICADO)
-H BURACO/RIO QUE CONSOME CAIXA E FICA PREENCHIDO(VIRA CAMINHÁVEL)
 1 RUNA DE EMPURRAR BLOCOS (ANDAR SÓ EM LINHAS RETAS
 2 RUNA TELEPORTE (PRECISA DE AO MENOS 2, TELEPORTA PRA FRENTE DO OUTRO TELEPORTE)
 3 RUNA DE QUEBRAR BLOCOS
