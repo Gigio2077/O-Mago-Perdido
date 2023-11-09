@@ -12,6 +12,7 @@ W X Y Z
 paredes:
 < parede termina esquerda 64x64
 > parede termina a direita 64x64
+- parede lateral 32x32
 = parede comum (3 texturas diferentes, para ficar mais bonito) 64x64
 | parede lateral 32x32
 { parede comum com lateral a direita 64x64

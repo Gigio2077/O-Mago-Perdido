@@ -106,8 +106,8 @@ void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLI
             sprintf(path, "images/ground%d.png", i);
             ground[i] = LoadTexture(path);
      }
-    Texture2D wall[8];
-        for(int i = 0; i<8; i++){
+    Texture2D wall[9];
+        for(int i = 0; i<9; i++){
             sprintf(path, "images/wall%d.png", i);
             wall[i] = LoadTexture(path);
      }
@@ -217,15 +217,21 @@ void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLI
                         mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO,TAMANHO};
 
                     }
-                      else if(mapa_atual->matriz[j][k] == '}')
+                    else if(mapa_atual->matriz[j][k] == '}')
                     {
                         mapa_atual->blocos[j][k].textura = wall[6];
                         mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO*2,TAMANHO*2};
 
-                    }  else if(mapa_atual->matriz[j][k] == '{')
+                    }
+                    else if(mapa_atual->matriz[j][k] == '{')
                     {
                         mapa_atual->blocos[j][k].textura = wall[7];
                         mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO*2,TAMANHO*2};
+                    }
+                    else if(mapa_atual->matriz[j][k] == '-')
+                    {
+                        mapa_atual->blocos[j][k].textura = wall[8];
+                        mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO,TAMANHO};
                     }
                     atualiza_colidiveis(&colidivel, mapa_atual->matriz[j][k], &mapa_atual->blocos[j][k]);
                 }
