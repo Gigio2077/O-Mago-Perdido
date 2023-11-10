@@ -60,6 +60,7 @@ typedef struct Jogador //Caracteristicas do jogador
 	int sala; //Sala atual
 	char direcaoaux; //Pode ser n s l o
     int nao_escapou; //Indica se o jogador venceu o jogo
+    int poder; //Poder atual do jogador
     Texture skin; //Textura de Jogador
 } JOGADOR;
 
@@ -88,9 +89,10 @@ void atualiza_colidiveis(COLIDIVEIS** colidiveis, char tipo, BLOCO* bloco)
 }
 
 //Função chamada uma única vez, lê o mapa.txt e assinala nas estruturas correspondentes
-void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLIDIVEIS** empurraveis, COLIDIVEIS** portais, COLIDIVEIS** gelo)
+void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLIDIVEIS** empurraveis, COLIDIVEIS** portais, COLIDIVEIS** gelo, COLIDIVEIS** bau)
 {
-    COLIDIVEIS *empurravel, *colidivel, *portales, *gelos;
+    COLIDIVEIS *empurravel, *colidivel, *portales, *gelos, *baus;
+    baus = *bau;
     empurravel = *empurraveis;
     colidivel = *colidiveis;
     portales = *portais;
@@ -120,6 +122,7 @@ void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLI
     Texture2D box = LoadTexture("images/box.png");
     Texture2D botao = LoadTexture("images/marca_chao.png");
     Texture2D cubo =  LoadTexture("images/icecube.png");
+    Texture2D baul =  LoadTexture("images/firechest.png");
     FILE* arquivo_mapa;
     arquivo_mapa = fopen(mapa_nome, "r");
 
@@ -186,6 +189,14 @@ void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLI
                     mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO,TAMANHO};
                     atualiza_colidiveis(&portales, mapa_atual->matriz[j][k], &mapa_atual->blocos[j][k]);
                 }
+                else if(mapa_atual->matriz[j][k] == 'F')
+                {
+                    mapa_atual->blocos[j][k].textura = baul;
+                    mapa_atual->blocos[j][k].tamanho = (Rectangle){k*TAMANHO,j*TAMANHO,TAMANHO,TAMANHO};
+                    mapa_atual->blocos[j][k].transicao = 0;
+                    mapa_atual->blocos[j][k].transicaosentido = 'f';
+                    atualiza_colidiveis(&baus, mapa_atual->matriz[j][k], &mapa_atual->blocos[j][k]);
+                }
                 else
                 {
                     mapa_atual->blocos[j][k].transicao = 0;
@@ -250,6 +261,7 @@ void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLI
     *portais = portales;
     *empurraveis = empurravel;
     *colidiveis = colidivel;
+    *bau = baus;
     return;
 }
 
@@ -422,14 +434,15 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
     Sound botao = LoadSound("./sfx/botao.mp3");
     Sound salaclear = LoadSound("./sfx/salaclear.mp3");
     Sound teleportado = LoadSound("./sfx/teleportado.mp3");
+    Sound baupego = LoadSound("./sfx/bau.mp3");
     int j, k, move, distancia;
     MAPA mapa_atual;
     char mapa_nome[15];
     Texture2D grass = LoadTexture("images/grass0.png");
-    COLIDIVEIS *colidiveis = NULL, *caixas  = NULL, *empurraveis  = NULL, *aux  = NULL, *portais = NULL, *teleportaveis = NULL, *teleportar_de = NULL, *gelo = NULL, *aux2 = NULL, *aux3 = NULL;
+    COLIDIVEIS *colidiveis = NULL, *caixas  = NULL, *empurraveis  = NULL, *aux  = NULL, *portais = NULL, *teleportaveis = NULL, *teleportar_de = NULL, *gelo = NULL, *bau = NULL, *aux2 = NULL, *aux3 = NULL;
 
     sprintf(mapa_nome, "sala%d.txt", jogador->sala);
-    mapa_load(mapa_nome, &mapa_atual, &colidiveis, &caixas, &portais, &gelo);
+    mapa_load(mapa_nome, &mapa_atual, &colidiveis, &caixas, &portais, &gelo, &bau);
 
     while(true)
     {
@@ -457,6 +470,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
                         jogador->animacao = 0;
                         jogador->direcao = 1;
                         jogador->direcaoaux = 'l';
+                        jogador->poder = 0;
                         mapa_atual.matriz[j][k] = '*';
                         mapa_atual.blocos[j][k].textura = grass;
                         DrawTexture(grass, TAMANHO * k, TAMANHO * j, RAYWHITE);
@@ -475,6 +489,29 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
         for(aux = colidiveis; aux != NULL; aux = aux->prox)
         {
             DrawTexture(aux->bloco->textura, aux->bloco->tamanho.x, aux->bloco->tamanho.y, RAYWHITE);
+        }
+        if(bau != NULL)
+        {
+            if(CheckCollisionRecs((Rectangle){jogador->x, jogador->y, TAMANHO, TAMANHO},bau->bloco->tamanho))
+            {
+                if(bau->bloco->transicao == 0)
+                {
+                    PlaySound(baupego);
+                }
+                if(bau->bloco->transicao < 15)
+                {
+                    bau->bloco->transicao++;
+                }
+                jogador->poder = 1;
+            }
+            else
+            {
+                if(bau->bloco->transicao > 0)
+                {
+                    bau->bloco->transicao--;
+                }
+            }
+            DrawTextureRec(bau->bloco->textura, (Rectangle){TAMANHO * (bau->bloco->transicao / 3), 0, TAMANHO, TAMANHO}, (Vector2){bau->bloco->tamanho.x, bau->bloco->tamanho.y}, WHITE);
         }
 
         DrawTextureRec(jogador->skin, (Rectangle){TAMANHO * (jogador->contador / 8), TAMANHO * jogador->animacao, TAMANHO * jogador->direcao, TAMANHO}, (Vector2){jogador->x, jogador->y}, WHITE);
