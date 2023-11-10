@@ -1,0 +1,28 @@
+----------------------------------------------EEEE
+|I0000++++0+++++++++++++++++++++++++++++++++++EEEE
+|EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE++++++EEEE
+|EEEEWEEEYEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE+*+*+EEEE
+|EEEEXEEEZEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE++++++EEEE
+|EEEEGEGEGEGEEEEEEEEEEEEEEEEEEEEEEEEEEEEE*++*+EEEE
+|EEEE+++++++GGGGGGGGGGGGGGGGGGGGGGGGGGGGG+**+*EEEE
+|EEEE++++++EGGGGGGGGGGGGGGGGGGGGGGGGGGGGG*+***EEEE
+|EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE*****EEEE
+|EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE*****EEEE
+EEEEEEEEEEEEEEEEEEEE-----GGGGGGGGGGGGGGG|EEEEE|   
+EEXE00EZEEEEEEEEEEEE||**|GGGGGGGGGGGGGGG|EEE*E|   
+EEEEEEEEEEEEEEEEEEEE|0*E|            |--|EEE**|   
+EEEEEEEEEEEEEEEEEEEE|0E*|            |G0|EEE**|   
+                    |0E*|            |GE|EEEE*|   
+      -----         |0E*|            |GG|EEEE*|   
+      |+W0|         |0*E||           |-G|EEEE*|   
+------|+++|         |***Y|           |GGGGGGG*|   
+|*****|+++|         -|***|           EEEEEEEE*|   
+|*0E0*|+++|          |---|           EEEEEEEE*|   
+|*E0E*|EEE|                     EEEEEEEEEEEEE*|   
+|*0E0*|0++|                     EEEEEEEEEEEEE*|   
+|*E0E*|-+------------------------**----------*|   
+|+++++++++E0|0E*******************E*E*E*E*E***|   
+|+EEE+++++E0|0E****F**************00000*******|   
+|0EEE+++++------------------------------------|   
+|---------------------------------------------|   
+                                                  

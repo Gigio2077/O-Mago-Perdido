@@ -61,6 +61,28 @@ typedef struct Jogador //Caracteristicas do jogador
     Music musica; //Musica associada ao personagem
 } JOGADOR;
 
+void intro(int* musica)
+{
+    EndDrawing();
+    Texture maga = LoadTexture("images/intro.png");
+    Sound falamaga = LoadSound("sfx/falamaga.mp3");
+    Music musicaintro = LoadMusicStream("music/cutscene.mp3");
+    int x = 0;
+    while(!(IsKeyPressed(KEY_W) || IsKeyPressed(KEY_A) || IsKeyPressed(KEY_S) || IsKeyPressed(KEY_D) || IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_Z) || IsKeyPressed(KEY_R)|| IsKeyPressed(KEY_C) || IsKeyPressed(KEY_X) || IsKeyPressed(KEY_ESCAPE)))
+    {
+        BeginDrawing();
+        ClearBackground(BLACK);
+        Musica(musicaintro, *musica);
+        DrawTexture(maga, 0, 0, WHITE);
+        if(x == 0)
+        {
+            PlaySound(falamaga);
+            x = 1;
+        }
+        EndDrawing();
+    }
+}
+
 void atualiza_colidiveis(COLIDIVEIS** colidiveis, char tipo, BLOCO* bloco)
 {
     COLIDIVEIS* novo;
@@ -97,7 +119,7 @@ void ending(int *musica)
         magofinal[x] = LoadTexture(y);
     }
     Sound falamago = LoadSound("sfx/falamago.mp3");
-    Music musicafinal = LoadMusicStream("music/final.mp3");
+    Music musicafinal = LoadMusicStream("music/cutscene.mp3");
     x = z = 0;
     EndDrawing();
     while(!(IsKeyPressed(KEY_W) || IsKeyPressed(KEY_A) || IsKeyPressed(KEY_S) || IsKeyPressed(KEY_D) || IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_Z) || IsKeyPressed(KEY_R)|| IsKeyPressed(KEY_C) || IsKeyPressed(KEY_X) || IsKeyPressed(KEY_ESCAPE)))
@@ -126,10 +148,6 @@ void ending(int *musica)
             }
         }
         EndDrawing();
-        if(IsKeyPressed(KEY_W) || IsKeyPressed(KEY_A) || IsKeyPressed(KEY_S) || IsKeyPressed(KEY_D) || IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_Z) || IsKeyPressed(KEY_R)|| IsKeyPressed(KEY_C) || IsKeyPressed(KEY_X) || IsKeyPressed(KEY_ESCAPE))
-        {
-
-        }
     }
 }
 
@@ -562,7 +580,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid, int* desbloqueada)
         }
         if(bau != NULL)
         {
-            if(CheckCollisionRecs((Rectangle){jogador->x, jogador->y, TAMANHO, TAMANHO},bau->bloco->tamanho))
+            if(CheckCollisionRecs((Rectangle){jogador->x + 4, jogador->y + 4, TAMANHO - 8, TAMANHO - 8},bau->bloco->tamanho))
             {
                 if(bau->bloco->transicao == 0)
                 {
@@ -953,7 +971,6 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid, int* desbloqueada)
             }
 
         }
-
         if(IsKeyPressed(KEY_Z))
         {
             teleportar_de = NULL;
@@ -1075,6 +1092,10 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid, int* desbloqueada)
 
         EndDrawing();
         empurrar(&mapa_atual, caixas, botao);
+        if(IsKeyPressed(KEY_P))
+        {
+            mapa_atual.botoes_restantes = 0;
+        }
         if(mapa_atual.botoes_restantes == 0)
         {
             PlaySound(salaclear);
@@ -1095,6 +1116,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid, int* desbloqueada)
 
 void inicializar(int *musica, char* skin_atual, int* drawgrid, int* desbloqueada)
 {
+    intro(musica);
     char aux[30];
     JOGADOR personagem;
     personagem.velocidade = VELOCIDADE_PADRAO;
