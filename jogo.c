@@ -79,6 +79,7 @@ void intro(int* musica)
             PlaySound(falamaga);
             x = 1;
         }
+        DrawText("Pressione qualquer tecla dos controles para sair", 800 - (MeasureText("Pressione qualquer tecla dos controles para sair", 50) / 2),800, 50, WHITE);
         EndDrawing();
     }
 }
@@ -147,6 +148,7 @@ void ending(int *musica)
                 x = 0;
             }
         }
+        DrawText("Pressione qualquer tecla dos controles para sair", 800 - (MeasureText("Pressione qualquer tecla dos controles para sair", 50) / 2),800, 50, WHITE);
         EndDrawing();
     }
 }
