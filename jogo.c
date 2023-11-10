@@ -15,8 +15,6 @@ typedef struct bloco {
     Texture2D textura;
     int transicao;  //1 comecou, 8 passos de 4 =32; 9 acabou, 0 nao anda
     char transicaosentido; // n,s,l,o
-    //TODO:
-    //adicionar outros atributos, bloco com interação, etc
 
 } BLOCO;
 
@@ -60,6 +58,7 @@ typedef struct Jogador //Caracteristicas do jogador
     int nao_escapou; //Indica se o jogador venceu o jogo
     int poder; //Poder atual do jogador
     Texture skin; //Textura de Jogador
+    Music musica; //Musica associada ao personagem
 } JOGADOR;
 
 void atualiza_colidiveis(COLIDIVEIS** colidiveis, char tipo, BLOCO* bloco)
@@ -86,8 +85,56 @@ void atualiza_colidiveis(COLIDIVEIS** colidiveis, char tipo, BLOCO* bloco)
     return;
 }
 
+void ending(int *musica)
+{
+    int animacao = 0, x, z;
+    char y[30];
+    Texture illuminati = LoadTexture("images/illuminati.png");
+    Texture magofinal[33];
+    for(x = 0; x < 33; x++)
+    {
+        sprintf(y, "images/mago%d.png", x);
+        magofinal[x] = LoadTexture(y);
+    }
+    Sound falamago = LoadSound("sfx/falamago.mp3");
+    Music musicafinal = LoadMusicStream("music/final.mp3");
+    x = z = 0;
+    EndDrawing();
+    while(!(IsKeyPressed(KEY_W) || IsKeyPressed(KEY_A) || IsKeyPressed(KEY_S) || IsKeyPressed(KEY_D) || IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_Z) || IsKeyPressed(KEY_R)|| IsKeyPressed(KEY_C) || IsKeyPressed(KEY_X) || IsKeyPressed(KEY_ESCAPE)))
+    {
+        BeginDrawing();
+        Musica(musicafinal, *musica);
+        ClearBackground(BLACK);
+        if(z == 0)
+        {
+            PlaySound(falamago);
+            z = 1;
+        }
+        DrawTexturePro(magofinal[x], (Rectangle){540 * animacao, 0, 540, 540}, (Rectangle){352,0, 896, 896},(Vector2){0,0},0, WHITE);
+        DrawTexture(illuminati, 0, 0, WHITE);
+        DrawTexture(illuminati, 0, 531, WHITE);
+        DrawTexture(illuminati, 1249, 0, WHITE);
+        DrawTexture(illuminati, 1249, 531, WHITE);
+        animacao++;
+        if(animacao == 3)
+        {
+            animacao = 0;
+            x++;
+            if(x == 33)
+            {
+                x = 0;
+            }
+        }
+        EndDrawing();
+        if(IsKeyPressed(KEY_W) || IsKeyPressed(KEY_A) || IsKeyPressed(KEY_S) || IsKeyPressed(KEY_D) || IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_Z) || IsKeyPressed(KEY_R)|| IsKeyPressed(KEY_C) || IsKeyPressed(KEY_X) || IsKeyPressed(KEY_ESCAPE))
+        {
+
+        }
+    }
+}
+
 //Função chamada uma única vez, lê o mapa.txt e assinala nas estruturas correspondentes
-void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLIDIVEIS** empurraveis, COLIDIVEIS** portais, COLIDIVEIS** gelo, COLIDIVEIS** bau)
+void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLIDIVEIS** empurraveis, COLIDIVEIS** portais, COLIDIVEIS** gelo, COLIDIVEIS** bau, JOGADOR* jogador, int* musica , int* desbloqueada)
 {
     COLIDIVEIS *empurravel, *colidivel, *portales, *gelos, *baus;
     baus = *bau;
@@ -127,8 +174,10 @@ void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLI
 
     if(arquivo_mapa == NULL)
     {
-        printf("falha ao abrir arquivo: arquivo %s nao encontrado.",mapa_nome);
-        exit(1);
+        jogador->nao_escapou = 0;
+        ending(musica);
+        *desbloqueada = 1;
+        return;
     }
     else
     {
@@ -443,9 +492,8 @@ void remover(COLIDIVEIS** colidiveis, COLIDIVEIS remover)
 
 }
 
-void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
+void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid, int* desbloqueada)
 {
-    Music crumbling_castle = LoadMusicStream("./music/crumbling_castle.mp3");
     Texture background = LoadTexture("./images/background.png");
     Texture fogo = LoadTexture("./images/fogo.png");
     Sound empurrada = LoadSound("./sfx/empurrada.mp3");
@@ -461,11 +509,14 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
     COLIDIVEIS *colidiveis = NULL, *caixas  = NULL, *empurraveis  = NULL, *aux  = NULL, *portais = NULL, *teleportaveis = NULL, *teleportar_de = NULL, *gelo = NULL, *bau = NULL, *aux2 = NULL, *aux3 = NULL;
 
     sprintf(mapa_nome, "sala%d.txt", jogador->sala);
-    mapa_load(mapa_nome, &mapa_atual, &colidiveis, &caixas, &portais, &gelo, &bau);
-
+    mapa_load(mapa_nome, &mapa_atual, &colidiveis, &caixas, &portais, &gelo, &bau, jogador, musica, desbloqueada);
+    if(jogador->nao_escapou == 0)
+    {
+        return;
+    }
     while(true)
     {
-        Musica(crumbling_castle, *musica);
+        Musica(jogador->musica, *musica);
         BeginDrawing();
         ClearBackground(WHITE);
         DrawTexture(background, 0, 0, WHITE);
@@ -537,7 +588,24 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
         jogador->contador++;
         if(IsKeyPressed(KEY_ESCAPE))
         {
-            Config(musica, drawgrid);
+            if(Config(musica, drawgrid) == 0)
+            {
+                EndDrawing();
+                BeginDrawing();
+                EndDrawing();
+                EndDrawing();
+                BeginDrawing();
+                EndDrawing();
+                for(aux = colidiveis; aux != NULL;)
+                {
+                    aux2 = aux->prox;
+                    free(aux);
+                    aux = aux2;
+                }
+                *desbloqueada = 0;
+                jogador->nao_escapou = 0;
+                break;
+            }
         }
         else if(IsKeyPressed(KEY_R))
         {
@@ -1025,15 +1093,19 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
     }
 }
 
-void inicializar(int *musica, char* skin_atual, int* drawgrid)
+void inicializar(int *musica, char* skin_atual, int* drawgrid, int* desbloqueada)
 {
+    char aux[30];
     JOGADOR personagem;
     personagem.velocidade = VELOCIDADE_PADRAO;
     personagem.sala = 0;
     personagem.nao_escapou = 1;
-    personagem.skin = LoadTexture(skin_atual);
+    sprintf(aux, "./images/%s.png", skin_atual);
+    personagem.skin = LoadTexture(aux);
+    sprintf(aux, "./music/%s.mp3", skin_atual);
+    personagem.musica = LoadMusicStream(aux);
     while(personagem.nao_escapou)
     {
-        mapa_core(&personagem, musica, drawgrid);
+        mapa_core(&personagem, musica, drawgrid, desbloqueada);
     }
 }

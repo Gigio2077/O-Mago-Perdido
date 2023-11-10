@@ -21,7 +21,7 @@ void Musica(Music som, int musica)
     }
 }
 
-char* Skins(int* musica)
+char* Skins(int* musica, int desbloqueada)
 {
     Sound selecionar = LoadSound("./sfx/selecionar.mp3");
     Music som = LoadMusicStream("./music/intrasport.mp3");
@@ -42,30 +42,28 @@ char* Skins(int* musica)
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
-                    return "./images/personagem.png";
+                    return "personagem";
                 }
                 break;
             case 2://Opção controles
                 DrawRectangle(LARGURA / 8 , ALTURA * 2.5 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
-                if(IsKeyPressed(KEY_ENTER))
+                if(IsKeyPressed(KEY_ENTER) && desbloqueada == 1)
                 {
-                    if(IsKeyPressed(KEY_ENTER))
-                    {
-                        PlaySound(selecionar);
-                        return "./images/deus.png";
-                    }
+                    PlaySound(selecionar);
+                    return "deus";
                 }
                 break;
         }
 		//Textos das opções
         DrawText("Skin Padrao", LARGURA / 2 - (MeasureText("Skin Padrao", 60) / 2), ALTURA * 1 / 10, 60, WHITE);
-        DrawText("Skin Deus", LARGURA / 2 - (MeasureText("Skin Deus", 60) / 2), ALTURA * 2.5 / 10, 60, WHITE);
+        if(desbloqueada == 1)
+            DrawText("Skin Deus", LARGURA / 2 - (MeasureText("Skin Deus", 60) / 2), ALTURA * 2.5 / 10, 60, WHITE);
 
         if(IsKeyPressed(KEY_ESCAPE))
         {
-            config = 1; //Quebra o laço ao apertar esc
+            config = 0; //Quebra o laço ao apertar esc
         }
-        SelecionadorMenus(&opcaoConfig, 6); //Permite a seleção das opções com WASD ou as setas
+        SelecionadorMenus(&opcaoConfig, 2); //Permite a seleção das opções com WASD ou as setas
         EndDrawing();
     }
 }
@@ -76,7 +74,7 @@ int Controles(Music som, int musica, Sound selecionar)
     Sound introducao = LoadSound("./sfx/introdução.mp3");
     Texture textura = LoadTexture("./images/controles.png");
     int k = TEMPO_AVISO;//Começa em 600 para que  o audio seja tocado imeditamente
-    while(!(IsKeyPressed(KEY_W) || IsKeyPressed(KEY_A) || IsKeyPressed(KEY_S) || IsKeyPressed(KEY_D) || IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_Z) || IsKeyPressed(KEY_R) || IsKeyPressed(KEY_X) || IsKeyPressed(KEY_ESCAPE)))
+    while(!(IsKeyPressed(KEY_W) || IsKeyPressed(KEY_A) || IsKeyPressed(KEY_S) || IsKeyPressed(KEY_D) || IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_Z) || IsKeyPressed(KEY_R)|| IsKeyPressed(KEY_C) || IsKeyPressed(KEY_X) || IsKeyPressed(KEY_ESCAPE)))
     {//Caso qualquer tecla dentre os controles seja pressionada sai do loop
         if(k == TEMPO_AVISO) //Constante que vale 600 e representa que se passaram 60 segundos
         {
@@ -110,7 +108,7 @@ void SelecionadorMenus(int *opcao, int opcaoMax)
 
 //Função config
 //Abre o menu de configurações
-void Config(int *musica, int* drawgrid)
+int Config(int *musica, int* drawgrid)
 {
     Sound voltar = LoadSound("./sfx/voltar.mp3");
     Sound selecionar = LoadSound("./sfx/selecionar.mp3");
@@ -182,12 +180,12 @@ void Config(int *musica, int* drawgrid)
                     }
                 }
                 break;
-            case 5: //Formatar Placar
+            case 5: //Formatar Jogo
                 DrawRectangle(LARGURA / 8, ALTURA * 7 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
-                    fopen("placar.txt","w+");
+                    return 0;
                 }
                 break;
 
@@ -199,13 +197,14 @@ void Config(int *musica, int* drawgrid)
                     exit(0);
                 }
                 break;
+
         }
 		//Textos das opções
         DrawText("Voltar", LARGURA / 2 - (MeasureText("Voltar", 60) / 2), ALTURA * 1 / 10, 60, WHITE);
         DrawText("Controles", LARGURA / 2 - (MeasureText("Controles", 60) / 2), ALTURA * 2.5 / 10, 60, WHITE);
         DrawText("Draw Grid", LARGURA / 2 - (MeasureText("Draw Grid", 60) / 2), ALTURA * 4 / 10, 60, WHITE);
         DrawText("Mutar/Desmutar Musica", LARGURA / 2 - (MeasureText("Mutar/Desmutar Musica", 60) / 2), ALTURA * 5.5 / 10, 60, WHITE);
-        DrawText("Formatar Placar", LARGURA / 2 - (MeasureText("Formatar Placar", 60) / 2), ALTURA * 7 / 10, 60, WHITE);
+        DrawText("Formatar Jogo", LARGURA / 2 - (MeasureText("Formatar Jogo", 60) / 2), ALTURA * 7 / 10, 60, WHITE);
         DrawText("Sair do Jogo", LARGURA / 2 - (MeasureText("Sair do Jogo", 60) / 2), ALTURA * 8.5 / 10, 60, WHITE);
 
         if(IsKeyPressed(KEY_ESCAPE))
@@ -215,14 +214,16 @@ void Config(int *musica, int* drawgrid)
         SelecionadorMenus(&opcaoConfig, 6); //Permite a seleção das opções com WASD ou as setas
         EndDrawing();
     }
+    return 1;
 }
 
 void Menu()
 {
+    int desbloqueada = 0;
     int drawgrid = 0;
     int fechar = 0, musica = 1, opcao = 1, iniciou = 0;
     char nomeDoJogo[40] = {"O Mago Perdido"};
-    char skinPadrao[40] = {"./images/personagem.png"};
+    char skinPadrao[40] = {"personagem"};
     InitWindow(LARGURA, ALTURA, nomeDoJogo);//Inicializa janela, com certo tamanho e título
     InitAudioDevice();//Inicia dispostivi de som
     SetTargetFPS(60);// Ajusta a execução do jogo para 60 frames por segundo
@@ -233,7 +234,6 @@ void Menu()
     Sound novoJogo = LoadSound("./sfx/novoJogo.mp3");
     Sound config = LoadSound("./sfx/config.mp3");
     Sound skins = LoadSound("./sfx/skins.mp3");
-    Sound placar = LoadSound("./sfx/placar.mp3");
     Sound sair = LoadSound("./sfx/sair.mp3");
 
     SetRandomSeed(time(NULL));
@@ -271,9 +271,13 @@ void Menu()
                 DrawRectangle(LARGURA / 4, ALTURA * 1.75 / 10, LARGURA / 2, ALTURA / 12, (Color){80, 3, 6, 255});
                 if(IsKeyPressed(KEY_ENTER))
                 {
+                    if(desbloqueada == 0)
+                    {
+                        strcpy(skinPadrao, "personagem");
+                    }
                     PlaySound(selecionar);
                     PlaySound(novoJogo);
-                    inicializar(&musica, skinPadrao, &drawgrid);
+                    inicializar(&musica, skinPadrao, &drawgrid, &desbloqueada);
                 }
                 break;
              //--------------------------------------------------------------------------------------
@@ -285,7 +289,10 @@ void Menu()
                 {
                     PlaySound(selecionar);
                     PlaySound(config);
-                    Config(&musica, &drawgrid); //Abre o menu de configurações
+                    if(Config(&musica, &drawgrid) == 0) //Abre o menu de configurações
+                    {
+                        desbloqueada = 0;
+                    }
                 }
                 break;
 			//--------------------------------------------------------------------------------------
@@ -297,18 +304,18 @@ void Menu()
                 {
                     PlaySound(selecionar);
                     PlaySound(skins);
-                    strcpy(skinPadrao, Skins(&musica));
+                    strcpy(skinPadrao, Skins(&musica, desbloqueada));
                 }
                 break;
 			//--------------------------------------------------------------------------------------
-            //Placar
+            //Formatar Jogo
             //--------------------------------------------------------------------------------------
             case 4:
                 DrawRectangle(LARGURA / 4, ALTURA * 6.25 / 10, LARGURA / 2, ALTURA / 12, (Color){80, 3, 6, 255});
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
-                    PlaySound(placar);
+                    desbloqueada = 0;
                 }
                 break;
 			//--------------------------------------------------------------------------------------
@@ -351,7 +358,7 @@ void Menu()
         DrawText("Jogar", LARGURA / 2 - (MeasureText("Jogar", 60) / 2), ALTURA * 1.75 / 10, 60, WHITE);
         DrawText("Config", LARGURA / 2 - (MeasureText("Config", 60) / 2), ALTURA * 3.25 / 10, 60, WHITE);
         DrawText("Skins", LARGURA / 2 - (MeasureText("Skins", 60) / 2), ALTURA * 4.75 / 10, 60, WHITE);
-        DrawText("Placar", LARGURA / 2 - (MeasureText("Placar", 60) / 2), ALTURA * 6.25 / 10, 60, WHITE);
+        DrawText("Formatar Jogo", LARGURA / 2 - (MeasureText("Formatar Jogo", 60) / 2), ALTURA * 6.25 / 10, 60, WHITE);
         DrawText("Draw Grid", LARGURA / 2 - (MeasureText("Draw Grid", 60) / 2), ALTURA * 7.75 / 10, 60, WHITE);
         DrawText("Sair", LARGURA / 2 - (MeasureText("Sair", 60) / 2), ALTURA * 9.25 / 10, 60, WHITE);
         //Mudar opção marcada
