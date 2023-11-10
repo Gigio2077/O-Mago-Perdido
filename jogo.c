@@ -7,8 +7,6 @@
 
 #define LINHAS 28
 #define COLUNAS 50
-#define X_INICIAL 800
-#define Y_INICIAL 448
 #define VELOCIDADE_PADRAO 2
 #define TAMANHO 32
 
