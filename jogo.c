@@ -426,16 +426,37 @@ void teleportar(JOGADOR *jogador, COLIDIVEIS *portais, COLIDIVEIS portal, Sound 
 
 }
 
+void remover(COLIDIVEIS** colidiveis, COLIDIVEIS remover)
+{
+    COLIDIVEIS *aux, *aux2 = NULL;
+    for(aux = *colidiveis; aux != NULL; aux = aux->prox)
+    {
+        if(remover.tipo == aux->tipo && remover.bloco->tamanho.x == aux->bloco->tamanho.x && remover.bloco->tamanho.y == aux->bloco->tamanho.y)
+        {
+            if(aux2 != NULL)
+                aux2->prox = aux->prox;
+            else
+                *colidiveis = aux->prox;
+            return;
+        }
+        aux2 = aux;
+
+    }
+
+}
+
 void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
 {
     Music crumbling_castle = LoadMusicStream("./music/crumbling_castle.mp3");
     Texture background = LoadTexture("./images/background.png");
+    Texture fogo = LoadTexture("./images/fogo.png");
     Sound empurrada = LoadSound("./sfx/empurrada.mp3");
     Sound botao = LoadSound("./sfx/botao.mp3");
     Sound salaclear = LoadSound("./sfx/salaclear.mp3");
     Sound teleportado = LoadSound("./sfx/teleportado.mp3");
     Sound baupego = LoadSound("./sfx/bau.mp3");
-    int j, k, move, distancia;
+    Sound geloderretido = LoadSound("./sfx/gelo.mp3");
+    int j, k, move, distancia, poder = 0;
     MAPA mapa_atual;
     char mapa_nome[15];
     Texture2D grass = LoadTexture("images/grass0.png");
@@ -896,6 +917,71 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid)
             {
                 teleportar(jogador, portais, *teleportar_de, teleportado, colidiveis);
             }
+        }
+
+        if(IsKeyDown(KEY_X))
+        {
+            switch(jogador->poder)
+            {
+                case 1:
+                    switch(jogador->direcaoaux)
+                    {
+                        case 'n':
+                            DrawTexturePro(fogo, (Rectangle){TAMANHO * (poder / 2), 0, TAMANHO, TAMANHO},(Rectangle){jogador->x, jogador->y - 32, TAMANHO, TAMANHO},(Vector2){0,0}, 0, WHITE);
+                            poder++;
+                            for(aux = gelo; aux != NULL; aux = aux->prox)
+                            {
+                                if(CheckCollisionRecs((Rectangle){jogador->x, jogador->y - TAMANHO, TAMANHO, TAMANHO}, aux->bloco->tamanho))
+                                {
+                                    PlaySound(geloderretido);
+                                    remover(&colidiveis, *aux);
+                                    remover(&gelo, *aux);
+                                }
+                            }
+                            break;
+                        case 's':
+                            DrawTexturePro(fogo, (Rectangle){TAMANHO * (poder / 2), 0, TAMANHO, TAMANHO},(Rectangle){jogador->x + TAMANHO, jogador->y + 62, TAMANHO, TAMANHO},(Vector2){0,0}, 180, WHITE);
+                            poder++;
+                            for(aux = gelo; aux != NULL; aux = aux->prox)
+                            {
+                                if(CheckCollisionRecs((Rectangle){jogador->x, jogador->y + TAMANHO, TAMANHO, TAMANHO}, aux->bloco->tamanho))
+                                {
+                                    PlaySound(geloderretido);
+                                    remover(&colidiveis, *aux);
+                                    remover(&gelo, *aux);
+                                }
+                            }
+                            break;
+                        case 'l':
+                            DrawTexturePro(fogo, (Rectangle){TAMANHO * (poder / 2), 0, TAMANHO, TAMANHO},(Rectangle){jogador->x + 56, jogador->y, TAMANHO, TAMANHO},(Vector2){0,0}, 90, WHITE);
+                            poder++;
+                            for(aux = gelo; aux != NULL; aux = aux->prox)
+                            {
+                                if(CheckCollisionRecs((Rectangle){jogador->x + TAMANHO, jogador->y, TAMANHO, TAMANHO}, aux->bloco->tamanho))
+                                {
+                                    PlaySound(geloderretido);
+                                    remover(&colidiveis, *aux);
+                                    remover(&gelo, *aux);
+                                }
+                            }
+                            break;
+                        case 'o':
+                            DrawTexturePro(fogo, (Rectangle){TAMANHO * (poder / 2), 0, TAMANHO, TAMANHO},(Rectangle){jogador->x - 24, jogador->y + TAMANHO, TAMANHO, TAMANHO},(Vector2){0,0}, 270, WHITE);
+                            poder++;
+                            for(aux = gelo; aux != NULL; aux = aux->prox)
+                            {
+                                if(CheckCollisionRecs((Rectangle){jogador->x - TAMANHO, jogador->y, TAMANHO, TAMANHO}, aux->bloco->tamanho))
+                                {
+                                    PlaySound(geloderretido);
+                                    remover(&colidiveis, *aux);
+                                    remover(&gelo, *aux);
+                                }
+                            }
+                            break;
+                    }
+                    break;
+            }
+
         }
 
         if(*drawgrid == 1)
