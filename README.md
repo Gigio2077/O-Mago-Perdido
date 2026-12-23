@@ -11,7 +11,7 @@ fire chest that lets you melt it. Finish the last room to see the ending and unl
 skin. The game is in Portuguese, and the settings menu switches it to English.
 
 A team project written in C with [raylib](https://www.raylib.com/) in 2023 by Augusto Mattei
-Grohmann, [Giovanni Paredes](https://github.com/Gigio2077) and João Gabriel.
+Grohmann, [Giovanni Paredes](https://github.com/Gigio2077) and João Gabriel Pereira.
 
 ![Room 8: boxes, buttons, ice, a fire chest and a pair of portals](docs/screenshot.png)
 
