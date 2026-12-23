@@ -7,3 +7,7 @@ obj/
 # Code::Blocks per-user files
 *.depend
 *.layout
+
+# Settings saved next to the game
+skins.txt
+idioma.txt

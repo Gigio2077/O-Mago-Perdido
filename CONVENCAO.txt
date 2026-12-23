@@ -2,7 +2,7 @@
 + CHÃO DE PEDRA
 (espaço) ÁGUA
 
-O BOTÃO
+0 BOTÃO
 E CAIXA
 
 G CUBO DE GELO

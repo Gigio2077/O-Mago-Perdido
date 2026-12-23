@@ -10,9 +10,135 @@
 #define ALTURA 896 //Altura da tela
 #define TEMPO_AVISO 600 //Tempo que representa os segundos (divido por 60) entre cada aviso na tela de Controles
 
+//Tela virtual: o jogo sempre desenha em LARGURA x ALTURA, e essa imagem é escalada para caber na janela,
+//com faixas pretas quando a janela tem outro formato. Assim a janela pode ser redimensionada e cabe em telas menores.
+void IniciaDesenho(void);
+void TerminaDesenho(void);
+#define BeginDrawing() IniciaDesenho()
+#define EndDrawing() TerminaDesenho()
+
+int idioma = 0; //Idioma do jogo: 0 português, 1 inglês. Salvo em idioma.txt
+
 //Protótipos de funções definidas mais abaixo ou em jogo.c, para que possam ser chamadas antes da definição
 void SelecionadorMenus(int *opcao, int opcaoMax);
 void inicializar(int *musica, char* skin_atual, int* drawgrid, int* desbloqueada);
+
+//Função IniciaDesenho:
+//Começa um quadro, desenhando na tela virtual
+static RenderTexture2D telaVirtual;
+static int desenhando = 0; //1 entre um BeginDrawing e o EndDrawing correspondente
+void IniciaDesenho(void)
+{
+    if(desenhando)
+        return;
+    (BeginDrawing)(); //Entre parênteses chama a função da raylib, e não a macro acima
+    BeginTextureMode(telaVirtual);
+    desenhando = 1;
+}
+
+//Função DesenhaTelaVirtual:
+//Desenha a tela virtual escalada para caber na janela, centralizada
+static void DesenhaTelaVirtual(void)
+{
+    float escala = fminf((float)GetScreenWidth() / LARGURA, (float)GetScreenHeight() / ALTURA);
+    Rectangle destino = {(GetScreenWidth() - LARGURA * escala) / 2, (GetScreenHeight() - ALTURA * escala) / 2, LARGURA * escala, ALTURA * escala};
+    ClearBackground(BLACK);
+    DrawTexturePro(telaVirtual.texture, (Rectangle){0, 0, LARGURA, -ALTURA}, destino, (Vector2){0, 0}, 0, WHITE); //Altura negativa: a textura fica de cabeça para baixo
+}
+
+//Função TerminaDesenho:
+//Termina o quadro, mostrando a tela virtual na janela
+void TerminaDesenho(void)
+{
+    if(desenhando)
+    {
+        EndTextureMode();
+        DesenhaTelaVirtual();
+        desenhando = 0;
+    }
+    else //EndDrawing extra, usado no jogo para descartar teclas já lidas: mostra de novo o último quadro
+    {
+        (BeginDrawing)();
+        DesenhaTelaVirtual();
+    }
+    (EndDrawing)();
+}
+
+//Função AjustaJanela:
+//Torna a janela redimensionável e a diminui, mantendo o formato, caso a tela seja menor que ela
+void AjustaJanela(void)
+{
+    int monitor = GetCurrentMonitor();
+    Vector2 posicao = GetMonitorPosition(monitor);
+    float escala = fminf(GetMonitorWidth(monitor) * 0.9f / LARGURA, GetMonitorHeight(monitor) * 0.85f / ALTURA);
+    if(escala < 1)
+    {
+        SetWindowSize(LARGURA * escala, ALTURA * escala);
+        SetWindowPosition(posicao.x + (GetMonitorWidth(monitor) - LARGURA * escala) / 2, posicao.y + (GetMonitorHeight(monitor) - ALTURA * escala) / 2);
+    }
+    SetWindowMinSize(LARGURA / 4, ALTURA / 4);
+    telaVirtual = LoadRenderTexture(LARGURA, ALTURA);
+    SetTextureFilter(telaVirtual.texture, TEXTURE_FILTER_BILINEAR);
+}
+
+//Função Texto:
+//Retorna o texto no idioma escolhido
+const char* Texto(const char* pt, const char* en)
+{
+    if(idioma == 1)
+        return en;
+    return pt;
+}
+
+//Funções SalvaIdioma e CarregaIdioma:
+//Guardam o idioma escolhido em idioma.txt, para que ele continue escolhido ao abrir o jogo de novo
+void SalvaIdioma(void)
+{
+    FILE* arquivo = fopen("idioma.txt", "w");
+    if(arquivo != NULL)
+    {
+        fprintf(arquivo, "%d\n", idioma);
+        fclose(arquivo);
+    }
+}
+void CarregaIdioma(void)
+{
+    FILE* arquivo = fopen("idioma.txt", "r");
+    if(arquivo != NULL)
+    {
+        if(fscanf(arquivo, "%d", &idioma) != 1 || (idioma != 0 && idioma != 1))
+            idioma = 0;
+        fclose(arquivo);
+    }
+}
+
+//Funções SalvaSkins e CarregaSkins:
+//Guardam em skins.txt se a Skin Deus foi desbloqueada e qual skin está escolhida
+void SalvaSkins(int desbloqueada, char* skin)
+{
+    FILE* arquivo = fopen("skins.txt", "w");
+    if(arquivo != NULL)
+    {
+        fprintf(arquivo, "%d %s\n", desbloqueada, skin);
+        fclose(arquivo);
+    }
+}
+void CarregaSkins(int* desbloqueada, char* skin)
+{
+    int lido;
+    char skinLida[40];
+    FILE* arquivo = fopen("skins.txt", "r");
+    if(arquivo != NULL)
+    {
+        if(fscanf(arquivo, "%d %39s", &lido, skinLida) == 2 && lido == 1)
+        {
+            *desbloqueada = 1;
+            if(strcmp(skinLida, "deus") == 0)
+                strcpy(skin, "deus");
+        }
+        fclose(arquivo);
+    }
+}
 
 //Função Musica:
 //Dados uma musica e uma variavel que representa se o jogo está mutado, toca música caso o jogo não esteja mutado
@@ -79,9 +205,9 @@ char* Skins(int* musica, int desbloqueada)
                 break;
         }
 		//Textos das opções
-        DrawText("Skin Padrao", LARGURA / 2 - (MeasureText("Skin Padrao", 60) / 2), ALTURA * 1 / 10, 60, WHITE);
+        DrawText(Texto("Skin Padrao", "Default Skin"), LARGURA / 2 - (MeasureText(Texto("Skin Padrao", "Default Skin"), 60) / 2), ALTURA * 1 / 10, 60, WHITE);
         if(desbloqueada == 1)
-            DrawText("Skin Deus", LARGURA / 2 - (MeasureText("Skin Deus", 60) / 2), ALTURA * 2.5 / 10, 60, WHITE);
+            DrawText(Texto("Skin Deus", "God Skin"), LARGURA / 2 - (MeasureText(Texto("Skin Deus", "God Skin"), 60) / 2), ALTURA * 2.5 / 10, 60, WHITE);
 
         if(IsKeyPressed(KEY_ESCAPE))
         {
@@ -97,12 +223,13 @@ char* Skins(int* musica, int desbloqueada)
 int Controles(Music som, int musica, Sound selecionar)
 {
     static Sound introducao; //Carregados uma única vez, e não a cada vez que a tela é aberta
-    static Texture textura;
+    static Texture textura, texturaIngles;
     static int carregou = 0;
     if(carregou == 0)
     {
         introducao = LoadSound("./sfx/introducao.mp3");
         textura = LoadTexture("./images/controles.png");
+        texturaIngles = LoadTexture("./images/controlesIngles.png"); //Tela de controles em inglês
         carregou = 1;
     }
     int k = TEMPO_AVISO;//Começa em 600 para que  o audio seja tocado imeditamente
@@ -117,7 +244,10 @@ int Controles(Music som, int musica, Sound selecionar)
         k++; //Vai aumentando e contando o tempo da repetição
         BeginDrawing();
         Musica(som, musica);
-        DrawTexture(textura, 0, 0, RAYWHITE); //Desenha a imagem com os controles
+        if(idioma == 1)
+            DrawTexture(texturaIngles, 0, 0, RAYWHITE); //Desenha a imagem com os controles
+        else
+            DrawTexture(textura, 0, 0, RAYWHITE); //Desenha a imagem com os controles
         EndDrawing();
     }
     PlaySound(selecionar);
@@ -162,16 +292,17 @@ int Config(int *musica, int* drawgrid)
         Musica(som, *musica);
         ClearBackground(BLACK);
 		//Desenho dos retângulos das opções
-        DrawRectangle(LARGURA / 8, ALTURA * 1 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
-        DrawRectangle(LARGURA / 8 , ALTURA * 2.5 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
-        DrawRectangle(LARGURA / 8, ALTURA * 4 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
-        DrawRectangle(LARGURA / 8, ALTURA * 5.5 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
+        DrawRectangle(LARGURA / 8, ALTURA * 0.75 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
+        DrawRectangle(LARGURA / 8 , ALTURA * 2 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
+        DrawRectangle(LARGURA / 8, ALTURA * 3.25 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
+        DrawRectangle(LARGURA / 8, ALTURA * 4.5 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
+        DrawRectangle(LARGURA / 8, ALTURA * 5.75 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
         DrawRectangle(LARGURA / 8, ALTURA * 7 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
-        DrawRectangle(LARGURA / 8, ALTURA * 8.5 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
+        DrawRectangle(LARGURA / 8, ALTURA * 8.25 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
         switch(opcaoConfig)
         {//Para cada opção selecionada, é desenhado um retângulo por cima do primeiro mostrando qual está selecionada
             case 1: //Opção voltar
-                DrawRectangle(LARGURA / 8, ALTURA * 1 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                DrawRectangle(LARGURA / 8, ALTURA * 0.75 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
@@ -180,7 +311,7 @@ int Config(int *musica, int* drawgrid)
                 }
                 break;
             case 2://Opção controles
-                DrawRectangle(LARGURA / 8 , ALTURA * 2.5 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                DrawRectangle(LARGURA / 8 , ALTURA * 2 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     if(IsKeyPressed(KEY_ENTER))
@@ -192,7 +323,7 @@ int Config(int *musica, int* drawgrid)
                 }
                 break;
             case 3://Draw Grid
-                DrawRectangle(LARGURA / 8, ALTURA * 4 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                DrawRectangle(LARGURA / 8, ALTURA * 3.25 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
@@ -207,7 +338,7 @@ int Config(int *musica, int* drawgrid)
                 }
                 break;
             case 4://Opção mutar/desmutar musica
-                DrawRectangle(LARGURA / 8, ALTURA * 5.5 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                DrawRectangle(LARGURA / 8, ALTURA * 4.5 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
@@ -222,7 +353,7 @@ int Config(int *musica, int* drawgrid)
                 }
                 break;
             case 5: //Formatar Jogo
-                DrawRectangle(LARGURA / 8, ALTURA * 7 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                DrawRectangle(LARGURA / 8, ALTURA * 5.75 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
@@ -231,7 +362,7 @@ int Config(int *musica, int* drawgrid)
                 break;
 
             case 6: //Sair do Jogo
-                DrawRectangle(LARGURA / 8, ALTURA * 8.5 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                DrawRectangle(LARGURA / 8, ALTURA * 7 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
@@ -239,20 +370,31 @@ int Config(int *musica, int* drawgrid)
                 }
                 break;
 
+            case 7: //Idioma
+                DrawRectangle(LARGURA / 8, ALTURA * 8.25 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                if(IsKeyPressed(KEY_ENTER))
+                {
+                    PlaySound(selecionar);
+                    idioma = !idioma; //Alterna entre português e inglês
+                    SalvaIdioma();
+                }
+                break;
+
         }
 		//Textos das opções
-        DrawText("Voltar", LARGURA / 2 - (MeasureText("Voltar", 60) / 2), ALTURA * 1 / 10, 60, WHITE);
-        DrawText("Controles", LARGURA / 2 - (MeasureText("Controles", 60) / 2), ALTURA * 2.5 / 10, 60, WHITE);
-        DrawText("Draw Grid", LARGURA / 2 - (MeasureText("Draw Grid", 60) / 2), ALTURA * 4 / 10, 60, WHITE);
-        DrawText("Mutar/Desmutar Musica", LARGURA / 2 - (MeasureText("Mutar/Desmutar Musica", 60) / 2), ALTURA * 5.5 / 10, 60, WHITE);
-        DrawText("Formatar Jogo", LARGURA / 2 - (MeasureText("Formatar Jogo", 60) / 2), ALTURA * 7 / 10, 60, WHITE);
-        DrawText("Sair do Jogo", LARGURA / 2 - (MeasureText("Sair do Jogo", 60) / 2), ALTURA * 8.5 / 10, 60, WHITE);
+        DrawText(Texto("Voltar", "Back"), LARGURA / 2 - (MeasureText(Texto("Voltar", "Back"), 60) / 2), ALTURA * 0.75 / 10, 60, WHITE);
+        DrawText(Texto("Controles", "Controls"), LARGURA / 2 - (MeasureText(Texto("Controles", "Controls"), 60) / 2), ALTURA * 2 / 10, 60, WHITE);
+        DrawText("Draw Grid", LARGURA / 2 - (MeasureText("Draw Grid", 60) / 2), ALTURA * 3.25 / 10, 60, WHITE);
+        DrawText(Texto("Mutar/Desmutar Musica", "Mute/Unmute Music"), LARGURA / 2 - (MeasureText(Texto("Mutar/Desmutar Musica", "Mute/Unmute Music"), 60) / 2), ALTURA * 4.5 / 10, 60, WHITE);
+        DrawText(Texto("Formatar Jogo", "Reset Game"), LARGURA / 2 - (MeasureText(Texto("Formatar Jogo", "Reset Game"), 60) / 2), ALTURA * 5.75 / 10, 60, WHITE);
+        DrawText(Texto("Sair do Jogo", "Quit Game"), LARGURA / 2 - (MeasureText(Texto("Sair do Jogo", "Quit Game"), 60) / 2), ALTURA * 7 / 10, 60, WHITE);
+        DrawText(Texto("Idioma: Portugues", "Language: English"), LARGURA / 2 - (MeasureText(Texto("Idioma: Portugues", "Language: English"), 60) / 2), ALTURA * 8.25 / 10, 60, WHITE);
 
         if(IsKeyPressed(KEY_ESCAPE))
         {
             config = 0; //Quebra o laço ao apertar esc
         }
-        SelecionadorMenus(&opcaoConfig, 6); //Permite a seleção das opções com WASD ou as setas
+        SelecionadorMenus(&opcaoConfig, 7); //Permite a seleção das opções com WASD ou as setas
         EndDrawing();
     }
     return 1;
@@ -266,7 +408,9 @@ void Menu()
     char nomeDoJogo[40] = {"O Mago Perdido"};
     char skinPadrao[40] = {"personagem"};
     char* skinEscolhida; //Skin retornada pelo menu de skins
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE); //Janela redimensionável: a imagem é escalada para caber
     InitWindow(LARGURA, ALTURA, nomeDoJogo);//Inicializa janela, com certo tamanho e título
+    AjustaJanela(); //Diminui a janela caso a tela seja menor e cria a tela virtual
     InitAudioDevice();//Inicia dispostivi de som
     SetTargetFPS(60);// Ajusta a execução do jogo para 60 frames por segundo
 	//Carregando musicas
@@ -280,6 +424,8 @@ void Menu()
 
     SetRandomSeed(time(NULL));
     SetExitKey(KEY_NULL);
+    CarregaIdioma(); //Idioma e skins escolhidos da última vez
+    CarregaSkins(&desbloqueada, skinPadrao);
     while (fechar == 0)
 {
         FecharJanela();
@@ -321,6 +467,7 @@ void Menu()
                     PlaySound(selecionar);
                     PlaySound(novoJogo);
                     inicializar(&musica, skinPadrao, &drawgrid, &desbloqueada);
+                    SalvaSkins(desbloqueada, skinPadrao); //Guarda o desbloqueio ao terminar o jogo, ou o bloqueio ao formatar
                 }
                 break;
              //--------------------------------------------------------------------------------------
@@ -335,6 +482,7 @@ void Menu()
                     if(Config(&musica, &drawgrid) == 0) //Abre o menu de configurações
                     {
                         desbloqueada = 0;
+                        SalvaSkins(desbloqueada, skinPadrao);
                     }
                 }
                 break;
@@ -351,6 +499,7 @@ void Menu()
                     if(skinEscolhida != NULL) //NULL quando o jogador sai com Esc sem escolher
                     {
                         strcpy(skinPadrao, skinEscolhida);
+                        SalvaSkins(desbloqueada, skinPadrao);
                     }
                 }
                 break;
@@ -363,6 +512,7 @@ void Menu()
                 {
                     PlaySound(selecionar);
                     desbloqueada = 0;
+                    SalvaSkins(desbloqueada, skinPadrao);
                 }
                 break;
 			//--------------------------------------------------------------------------------------
@@ -402,12 +552,12 @@ void Menu()
         }
 
         //Textos das opções do menu principal
-        DrawText("Jogar", LARGURA / 2 - (MeasureText("Jogar", 60) / 2), ALTURA * 1.75 / 10, 60, WHITE);
-        DrawText("Config", LARGURA / 2 - (MeasureText("Config", 60) / 2), ALTURA * 3.25 / 10, 60, WHITE);
+        DrawText(Texto("Jogar", "Play"), LARGURA / 2 - (MeasureText(Texto("Jogar", "Play"), 60) / 2), ALTURA * 1.75 / 10, 60, WHITE);
+        DrawText(Texto("Config", "Settings"), LARGURA / 2 - (MeasureText(Texto("Config", "Settings"), 60) / 2), ALTURA * 3.25 / 10, 60, WHITE);
         DrawText("Skins", LARGURA / 2 - (MeasureText("Skins", 60) / 2), ALTURA * 4.75 / 10, 60, WHITE);
-        DrawText("Formatar Jogo", LARGURA / 2 - (MeasureText("Formatar Jogo", 60) / 2), ALTURA * 6.25 / 10, 60, WHITE);
+        DrawText(Texto("Formatar Jogo", "Reset Game"), LARGURA / 2 - (MeasureText(Texto("Formatar Jogo", "Reset Game"), 60) / 2), ALTURA * 6.25 / 10, 60, WHITE);
         DrawText("Draw Grid", LARGURA / 2 - (MeasureText("Draw Grid", 60) / 2), ALTURA * 7.75 / 10, 60, WHITE);
-        DrawText("Sair", LARGURA / 2 - (MeasureText("Sair", 60) / 2), ALTURA * 9.25 / 10, 60, WHITE);
+        DrawText(Texto("Sair", "Quit"), LARGURA / 2 - (MeasureText(Texto("Sair", "Quit"), 60) / 2), ALTURA * 9.25 / 10, 60, WHITE);
         //Mudar opção marcada
         SelecionadorMenus(&opcao, 6);
         Musica(intrasport, musica);

@@ -8,7 +8,7 @@
 out through eleven rooms.** Each room opens when every button on its floor has a box pushed
 onto it. Later rooms add portals that carry you across walls, ice that blocks the way and a
 fire chest that lets you melt it. Finish the last room to see the ending and unlock a new
-skin. The game is in Portuguese.
+skin. The game is in Portuguese, and the settings menu switches it to English.
 
 A team project written in C with [raylib](https://www.raylib.com/) in 2023 by Augusto Mattei
 Grohmann and [Giovanni Paredes](https://github.com/Gigio2077).
@@ -47,10 +47,12 @@ started.
 
 The main menu has *Jogar* (play), *Config*, *Skins*, *Formatar Jogo* (reset), *Draw Grid* and
 *Sair* (quit). `Esc` during a room opens *Config*: *Voltar* (back to the room), *Controles*,
-*Draw Grid*, *Mutar/Desmutar Música* (music on or off), *Formatar Jogo* and *Sair do Jogo*.
+*Draw Grid*, *Mutar/Desmutar Música* (music on or off), *Formatar Jogo*, *Sair do Jogo* and
+*Idioma* (language), which switches the game between Portuguese and English.
 
-Finish the eleventh room to unlock the **Skin Deus**, a second look for the wizard with its own
-music, then pick it in *Skins*. *Formatar Jogo* locks it again.
+Finish the eleventh room to unlock the **Skin Deus** (*God Skin*), a second look for the wizard
+with its own music, then pick it in *Skins*. The unlock and your choice are kept in `skins.txt`,
+so they survive closing the game. *Formatar Jogo* locks it again.
 
 ## How it works
 
@@ -67,8 +69,9 @@ flowchart LR
 
 The game is split into three C files. [main.c](main.c) only opens the main menu,
 [menu.c](menu.c) holds the menus, the controls screen and the skins, and [jogo.c](jogo.c) holds
-the rooms: loading, drawing, pushing, teleporting, melting and the cutscenes. The window is
-1600×896: a grid of 50×28 tiles of 32 pixels, running at 60 FPS.
+the rooms: loading, drawing, pushing, teleporting, melting and the cutscenes. The game draws a
+1600×896 picture, a grid of 50×28 tiles of 32 pixels, at 60 FPS. That picture is scaled to fit
+the window, which can be resized and starts smaller on screens it wouldn't fit.
 
 **Rooms are text files.** Each `salaN.txt` is that 50×28 grid drawn in characters, so you can
 edit a room in any text editor. The middle of room 1, with the wizard (`I`) among four boxes
@@ -142,7 +145,7 @@ menu.c             main menu, settings, skins and the controls screen
 jogo.c             the rooms: loading, drawing, boxes, portals, fire and ice, cutscenes
 sala0-10.txt       the eleven rooms
 CONVENCAO.txt      the team's key to the room characters
-images/            tiles, sprites, skins, cutscenes and the controls screen
+images/            tiles, sprites, skins, cutscenes and the controls screen in both languages
 music/             menu, cutscene and skin music
 sfx/               sound effects and voice lines
 OMagoPerdido.cbp   Code::Blocks project
@@ -150,12 +153,10 @@ OMagoPerdido.cbp   Code::Blocks project
 
 ## Limitations
 
-- **The game is only in Portuguese**, in the text, the images and the voice lines.
-- **The Skin Deus is not saved.** The unlock lasts until the game is closed.
-- **The window is a fixed 1600×896**, so it doesn't fit screens smaller than that.
+- **The voice lines are only in Portuguese.** The English option translates all the text and
+  the controls screen, but not the recorded voices.
+- **Settings are plain text files** (`skins.txt` and `idioma.txt`) written next to the game.
 - **Two testing tools stayed in the game.** `P` skips the current room, and *Draw Grid* draws
   the tile grid, with `C` stepping through the solid tiles and printing them to the terminal.
 - **The source is saved as Latin-1**, so the accents in its Portuguese comments may look broken
   in editors and on GitHub.
-- **CONVENCAO.txt lists the button as the letter `O`**, but the rooms and the code use the
-  digit `0`.

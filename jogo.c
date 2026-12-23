@@ -14,6 +14,13 @@
 void Musica(Music som, int musica);
 int Config(int *musica, int* drawgrid);
 void FecharJanela(void);
+const char* Texto(const char* pt, const char* en);
+
+//Tela virtual (definida em menu.c): o jogo desenha em 1600x896 e a imagem é escalada para caber na janela
+void IniciaDesenho(void);
+void TerminaDesenho(void);
+#define BeginDrawing() IniciaDesenho()
+#define EndDrawing() TerminaDesenho()
 
 typedef struct bloco {
     Rectangle tamanho; //Rectangle(double x, double y, double width, double height)
@@ -93,7 +100,7 @@ void intro(int* musica)
             PlaySound(falamaga);
             x = 1;
         }
-        DrawText("Pressione qualquer tecla dos controles para sair", 800 - (MeasureText("Pressione qualquer tecla dos controles para sair", 50) / 2),800, 50, WHITE);
+        DrawText(Texto("Pressione qualquer tecla dos controles para sair", "Press any control key to continue"), 800 - (MeasureText(Texto("Pressione qualquer tecla dos controles para sair", "Press any control key to continue"), 50) / 2),800, 50, WHITE);
         EndDrawing();
     }
 }
@@ -170,7 +177,7 @@ void ending(int *musica)
                 x = 0;
             }
         }
-        DrawText("Pressione qualquer tecla dos controles para sair", 800 - (MeasureText("Pressione qualquer tecla dos controles para sair", 50) / 2),800, 50, WHITE);
+        DrawText(Texto("Pressione qualquer tecla dos controles para sair", "Press any control key to continue"), 800 - (MeasureText(Texto("Pressione qualquer tecla dos controles para sair", "Press any control key to continue"), 50) / 2),800, 50, WHITE);
         EndDrawing();
     }
 }
