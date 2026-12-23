@@ -11,7 +11,7 @@ fire chest that lets you melt it. Finish the last room to see the ending and unl
 skin. The game is in Portuguese, and the settings menu switches it to English.
 
 A team project written in C with [raylib](https://www.raylib.com/) in 2023 by Augusto Mattei
-Grohmann and [Giovanni Paredes](https://github.com/Gigio2077).
+Grohmann, [Giovanni Paredes](https://github.com/Gigio2077) and João Gabriel.
 
 ![Room 8: boxes, buttons, ice, a fire chest and a pair of portals](docs/screenshot.png)
 
@@ -160,3 +160,8 @@ OMagoPerdido.cbp   Code::Blocks project
   the tile grid, with `C` stepping through the solid tiles and printing them to the terminal.
 - **The source is saved as Latin-1**, so the accents in its Portuguese comments may look broken
   in editors and on GitHub.
+
+## License
+
+The code is released under the [MIT License](LICENSE). Most of the art, music and sound effects
+are not ours: they come from other authors and are not covered by it.
