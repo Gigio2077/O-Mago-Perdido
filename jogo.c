@@ -10,6 +10,11 @@
 #define VELOCIDADE_PADRAO 2
 #define TAMANHO 32
 
+//Protótipos de funções definidas em menu.c
+void Musica(Music som, int musica);
+int Config(int *musica, int* drawgrid);
+void FecharJanela(void);
+
 typedef struct bloco {
     Rectangle tamanho; //Rectangle(double x, double y, double width, double height)
     Texture2D textura;
@@ -64,12 +69,21 @@ typedef struct Jogador //Caracteristicas do jogador
 void intro(int* musica)
 {
     EndDrawing();
-    Texture maga = LoadTexture("images/intro.png");
-    Sound falamaga = LoadSound("sfx/falamaga.mp3");
-    Music musicaintro = LoadMusicStream("music/cutscene.mp3");
+    static Texture maga; //Carregados uma única vez, e não a cada novo jogo
+    static Sound falamaga;
+    static Music musicaintro;
+    static int carregou = 0;
+    if(carregou == 0)
+    {
+        maga = LoadTexture("images/intro.png");
+        falamaga = LoadSound("sfx/falamaga.mp3");
+        musicaintro = LoadMusicStream("music/cutscene.mp3");
+        carregou = 1;
+    }
     int x = 0;
     while(!(IsKeyPressed(KEY_W) || IsKeyPressed(KEY_A) || IsKeyPressed(KEY_S) || IsKeyPressed(KEY_D) || IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_Z) || IsKeyPressed(KEY_R)|| IsKeyPressed(KEY_C) || IsKeyPressed(KEY_X) || IsKeyPressed(KEY_ESCAPE)))
     {
+        FecharJanela();
         BeginDrawing();
         ClearBackground(BLACK);
         Musica(musicaintro, *musica);
@@ -112,19 +126,27 @@ void ending(int *musica)
 {
     int animacao = 0, x, z;
     char y[30];
-    Texture illuminati = LoadTexture("images/illuminati.png");
-    Texture magofinal[33];
-    for(x = 0; x < 33; x++)
+    static Texture illuminati, magofinal[33]; //Carregados uma única vez, e não a cada vez que o jogo é terminado
+    static Sound falamago;
+    static Music musicafinal;
+    static int carregou = 0;
+    if(carregou == 0)
     {
-        sprintf(y, "images/mago%d.png", x);
-        magofinal[x] = LoadTexture(y);
+        illuminati = LoadTexture("images/illuminati.png");
+        for(x = 0; x < 33; x++)
+        {
+            sprintf(y, "images/mago%d.png", x);
+            magofinal[x] = LoadTexture(y);
+        }
+        falamago = LoadSound("sfx/falamago.mp3");
+        musicafinal = LoadMusicStream("music/cutscene.mp3");
+        carregou = 1;
     }
-    Sound falamago = LoadSound("sfx/falamago.mp3");
-    Music musicafinal = LoadMusicStream("music/cutscene.mp3");
     x = z = 0;
     EndDrawing();
     while(!(IsKeyPressed(KEY_W) || IsKeyPressed(KEY_A) || IsKeyPressed(KEY_S) || IsKeyPressed(KEY_D) || IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_Z) || IsKeyPressed(KEY_R)|| IsKeyPressed(KEY_C) || IsKeyPressed(KEY_X) || IsKeyPressed(KEY_ESCAPE)))
     {
+        FecharJanela();
         BeginDrawing();
         Musica(musicafinal, *musica);
         ClearBackground(BLACK);
@@ -164,30 +186,32 @@ void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLI
     gelos = *gelo;
     SetRandomSeed(time(NULL));
     char path[256];
-    Texture2D grass[10];
+    static Texture2D grass[10], ground[10], wall[9], portal[4], box, botao, cubo, baul; //Carregadas uma única vez, e não a cada sala ou reinício
+    static int carregou = 0;
+    if(carregou == 0)
+    {
         for(int i = 0; i<10; i++){
             sprintf(path, "images/grass%d.png", i);
             grass[i] = LoadTexture(path);
-     }
-    Texture2D ground[10];
+        }
         for(int i = 0; i<10; i++){
             sprintf(path, "images/ground%d.png", i);
             ground[i] = LoadTexture(path);
-     }
-    Texture2D wall[9];
+        }
         for(int i = 0; i<9; i++){
             sprintf(path, "images/wall%d.png", i);
             wall[i] = LoadTexture(path);
-     }
-    Texture2D portal[4];
+        }
         for(int i = 0; i<4; i++){
             sprintf(path, "images/portal%d.png", i);
             portal[i] = LoadTexture(path);
-     }
-    Texture2D box = LoadTexture("images/box.png");
-    Texture2D botao = LoadTexture("images/marca_chao.png");
-    Texture2D cubo =  LoadTexture("images/icecube.png");
-    Texture2D baul =  LoadTexture("images/firechest.png");
+        }
+        box = LoadTexture("images/box.png");
+        botao = LoadTexture("images/marca_chao.png");
+        cubo =  LoadTexture("images/icecube.png");
+        baul =  LoadTexture("images/firechest.png");
+        carregou = 1;
+    }
     FILE* arquivo_mapa;
     arquivo_mapa = fopen(mapa_nome, "r");
 
@@ -202,10 +226,12 @@ void mapa_load(char mapa_nome[], MAPA *mapa_atual, COLIDIVEIS** colidiveis, COLI
     else
     {
         int j,k;
+        char linha[70]; //Linha do arquivo: as COLUNAS posições do mapa mais o fim de linha
         //laço que pega caracteres
         for(int i = 0; i<LINHAS; i++)
         {
-            fgets((mapa_atual->matriz[i]), 70, arquivo_mapa);
+            fgets(linha, 70, arquivo_mapa); //Lê em um buffer do tamanho da linha, e não direto na matriz, que só tem COLUNAS posições
+            memcpy(mapa_atual->matriz[i], linha, COLUNAS);
         }
         fclose(arquivo_mapa);
         mapa_atual->botoes_restantes = 0;
@@ -512,20 +538,40 @@ void remover(COLIDIVEIS** colidiveis, COLIDIVEIS remover)
 
 }
 
+//Função liberar
+//Libera os nós de uma lista de colidíveis (os blocos em si continuam no mapa) e deixa a lista vazia
+void liberar(COLIDIVEIS** lista)
+{
+    COLIDIVEIS *aux, *prox;
+    for(aux = *lista; aux != NULL; aux = prox)
+    {
+        prox = aux->prox;
+        free(aux);
+    }
+    *lista = NULL;
+}
+
 void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid, int* desbloqueada)
 {
-    Texture background = LoadTexture("./images/background.png");
-    Texture fogo = LoadTexture("./images/fogo.png");
-    Sound empurrada = LoadSound("./sfx/empurrada.mp3");
-    Sound botao = LoadSound("./sfx/botao.mp3");
-    Sound salaclear = LoadSound("./sfx/salaclear.mp3");
-    Sound teleportado = LoadSound("./sfx/teleportado.mp3");
-    Sound baupego = LoadSound("./sfx/bau.mp3");
-    Sound geloderretido = LoadSound("./sfx/gelo.mp3");
+    static Texture background, fogo, grass; //Carregados uma única vez, e não a cada sala ou reinício
+    static Sound empurrada, botao, salaclear, teleportado, baupego, geloderretido;
+    static int carregou = 0;
+    if(carregou == 0)
+    {
+        background = LoadTexture("./images/background.png");
+        fogo = LoadTexture("./images/fogo.png");
+        grass = LoadTexture("images/grass0.png");
+        empurrada = LoadSound("./sfx/empurrada.mp3");
+        botao = LoadSound("./sfx/botao.mp3");
+        salaclear = LoadSound("./sfx/salaclear.mp3");
+        teleportado = LoadSound("./sfx/teleportado.mp3");
+        baupego = LoadSound("./sfx/bau.mp3");
+        geloderretido = LoadSound("./sfx/gelo.mp3");
+        carregou = 1;
+    }
     int j, k, move, distancia, poder = 0;
     MAPA mapa_atual;
     char mapa_nome[15];
-    Texture2D grass = LoadTexture("images/grass0.png");
     COLIDIVEIS *colidiveis = NULL, *caixas  = NULL, *empurraveis  = NULL, *aux  = NULL, *portais = NULL, *teleportaveis = NULL, *teleportar_de = NULL, *gelo = NULL, *bau = NULL, *aux2 = NULL, *aux3 = NULL;
 
     sprintf(mapa_nome, "sala%d.txt", jogador->sala);
@@ -536,6 +582,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid, int* desbloqueada)
     }
     while(true)
     {
+        FecharJanela();
         Musica(jogador->musica, *musica);
         BeginDrawing();
         ClearBackground(WHITE);
@@ -642,7 +689,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid, int* desbloqueada)
         }
         else if(IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A))
         {
-            empurraveis = NULL;
+            liberar(&empurraveis); //Libera a lista do quadro anterior antes de montar a nova
             jogador->direcao = -1;
             jogador->direcaoaux = 'o';
             jogador->animacao = 1;
@@ -653,7 +700,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid, int* desbloqueada)
         }
         else if(IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D))
         {
-            empurraveis = NULL;
+            liberar(&empurraveis); //Libera a lista do quadro anterior antes de montar a nova
             jogador->direcao = 1;
             jogador->direcaoaux = 'l';
             jogador->animacao = 1;
@@ -664,7 +711,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid, int* desbloqueada)
         }
         else if(IsKeyDown(KEY_UP) || IsKeyDown(KEY_W))
         {
-            empurraveis = NULL;
+            liberar(&empurraveis); //Libera a lista do quadro anterior antes de montar a nova
             jogador->direcaoaux = 'n';
             jogador->animacao = 1;
            if(podemover(*jogador, colidiveis, &empurraveis))
@@ -674,7 +721,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid, int* desbloqueada)
         }
         else if(IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S))
         {
-            empurraveis = NULL;
+            liberar(&empurraveis); //Libera a lista do quadro anterior antes de montar a nova
             jogador->direcaoaux = 's';
             jogador->animacao = 1;
             if(podemover(*jogador, colidiveis, &empurraveis))
@@ -976,7 +1023,7 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid, int* desbloqueada)
         if(IsKeyPressed(KEY_Z))
         {
             teleportar_de = NULL;
-            teleportaveis = NULL;
+            liberar(&teleportaveis); //Libera a lista do último uso antes de montar a nova
             for(aux = portais; aux != NULL; aux = aux->prox)
             {
                 if(CheckCollisionRecs((Rectangle){jogador->x, jogador->y, TAMANHO, TAMANHO}, aux->bloco->tamanho))
@@ -1114,6 +1161,13 @@ void mapa_core(JOGADOR* jogador, int *musica, int* drawgrid, int* desbloqueada)
             break;
         }
     }
+    //Libera as listas da sala (a de colidíveis já é liberada antes de sair do laço)
+    liberar(&caixas);
+    liberar(&portais);
+    liberar(&gelo);
+    liberar(&bau);
+    liberar(&empurraveis);
+    liberar(&teleportaveis);
 }
 
 void inicializar(int *musica, char* skin_atual, int* drawgrid, int* desbloqueada)
@@ -1132,4 +1186,6 @@ void inicializar(int *musica, char* skin_atual, int* drawgrid, int* desbloqueada
     {
         mapa_core(&personagem, musica, drawgrid, desbloqueada);
     }
+    UnloadTexture(personagem.skin); //Libera a skin e a música carregadas para esta partida
+    UnloadMusicStream(personagem.musica);
 }

@@ -10,6 +10,10 @@
 #define ALTURA 896 //Altura da tela
 #define TEMPO_AVISO 600 //Tempo que representa os segundos (divido por 60) entre cada aviso na tela de Controles
 
+//Protótipos de funções definidas mais abaixo ou em jogo.c, para que possam ser chamadas antes da definição
+void SelecionadorMenus(int *opcao, int opcaoMax);
+void inicializar(int *musica, char* skin_atual, int* drawgrid, int* desbloqueada);
+
 //Função Musica:
 //Dados uma musica e uma variavel que representa se o jogo está mutado, toca música caso o jogo não esteja mutado
 void Musica(Music som, int musica)
@@ -21,14 +25,34 @@ void Musica(Music som, int musica)
     }
 }
 
+//Função FecharJanela
+//Fecha o jogo caso o botão de fechar da janela seja clicado
+void FecharJanela(void)
+{
+    if(WindowShouldClose())
+    {
+        CloseAudioDevice();
+        CloseWindow();
+        exit(0);
+    }
+}
+
 char* Skins(int* musica, int desbloqueada)
 {
-    Sound selecionar = LoadSound("./sfx/selecionar.mp3");
-    Music som = LoadMusicStream("./music/intrasport.mp3");
+    static Sound selecionar; //Carregados uma única vez, e não a cada vez que o menu é aberto
+    static Music som;
+    static int carregou = 0;
     int config = 1, opcaoConfig = 1;
+    if(carregou == 0)
+    {
+        selecionar = LoadSound("./sfx/selecionar.mp3");
+        som = LoadMusicStream("./music/intrasport.mp3");
+        carregou = 1;
+    }
     EndDrawing();
     while(config == 1)
     {
+        FecharJanela();
         BeginDrawing();
         Musica(som, *musica);
         ClearBackground(BLACK);
@@ -66,16 +90,25 @@ char* Skins(int* musica, int desbloqueada)
         SelecionadorMenus(&opcaoConfig, 2); //Permite a seleção das opções com WASD ou as setas
         EndDrawing();
     }
+    return NULL; //Esc sai sem escolher uma skin
 }
 //Função Controles:
 //Mostra ao jogador a tela dos controles, enquanto toca um aviso para que o jogo continue a cada 10 segundos. Caso uma tecla seja apertada, retorna 1, avisando que a função já foi exibida uma vez
 int Controles(Music som, int musica, Sound selecionar)
 {
-    Sound introducao = LoadSound("./sfx/introdução.mp3");
-    Texture textura = LoadTexture("./images/controles.png");
+    static Sound introducao; //Carregados uma única vez, e não a cada vez que a tela é aberta
+    static Texture textura;
+    static int carregou = 0;
+    if(carregou == 0)
+    {
+        introducao = LoadSound("./sfx/introducao.mp3");
+        textura = LoadTexture("./images/controles.png");
+        carregou = 1;
+    }
     int k = TEMPO_AVISO;//Começa em 600 para que  o audio seja tocado imeditamente
     while(!(IsKeyPressed(KEY_W) || IsKeyPressed(KEY_A) || IsKeyPressed(KEY_S) || IsKeyPressed(KEY_D) || IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_Z) || IsKeyPressed(KEY_R)|| IsKeyPressed(KEY_C) || IsKeyPressed(KEY_X) || IsKeyPressed(KEY_ESCAPE)))
     {//Caso qualquer tecla dentre os controles seja pressionada sai do loop
+        FecharJanela();
         if(k == TEMPO_AVISO) //Constante que vale 600 e representa que se passaram 60 segundos
         {
             PlaySound(introducao);
@@ -110,13 +143,21 @@ void SelecionadorMenus(int *opcao, int opcaoMax)
 //Abre o menu de configurações
 int Config(int *musica, int* drawgrid)
 {
-    Sound voltar = LoadSound("./sfx/voltar.mp3");
-    Sound selecionar = LoadSound("./sfx/selecionar.mp3");
-    Music som = LoadMusicStream("./music/intrasport.mp3");
+    static Sound voltar, selecionar; //Carregados uma única vez, e não a cada vez que o menu é aberto
+    static Music som;
+    static int carregou = 0;
     int config = 1, opcaoConfig = 1;
+    if(carregou == 0)
+    {
+        voltar = LoadSound("./sfx/voltar.mp3");
+        selecionar = LoadSound("./sfx/selecionar.mp3");
+        som = LoadMusicStream("./music/intrasport.mp3");
+        carregou = 1;
+    }
     EndDrawing();
     while(config == 1)
     {
+        FecharJanela();
         BeginDrawing();
         Musica(som, *musica);
         ClearBackground(BLACK);
@@ -209,7 +250,7 @@ int Config(int *musica, int* drawgrid)
 
         if(IsKeyPressed(KEY_ESCAPE))
         {
-            config = 1; //Quebra o laço ao apertar esc
+            config = 0; //Quebra o laço ao apertar esc
         }
         SelecionadorMenus(&opcaoConfig, 6); //Permite a seleção das opções com WASD ou as setas
         EndDrawing();
@@ -224,6 +265,7 @@ void Menu()
     int fechar = 0, musica = 1, opcao = 1, iniciou = 0;
     char nomeDoJogo[40] = {"O Mago Perdido"};
     char skinPadrao[40] = {"personagem"};
+    char* skinEscolhida; //Skin retornada pelo menu de skins
     InitWindow(LARGURA, ALTURA, nomeDoJogo);//Inicializa janela, com certo tamanho e título
     InitAudioDevice();//Inicia dispostivi de som
     SetTargetFPS(60);// Ajusta a execução do jogo para 60 frames por segundo
@@ -240,6 +282,7 @@ void Menu()
     SetExitKey(KEY_NULL);
     while (fechar == 0)
 {
+        FecharJanela();
 
         if(iniciou == 0) //Tela de controles, exibida uma única vez ao iniciar o jogo
         {
@@ -304,7 +347,11 @@ void Menu()
                 {
                     PlaySound(selecionar);
                     PlaySound(skins);
-                    strcpy(skinPadrao, Skins(&musica, desbloqueada));
+                    skinEscolhida = Skins(&musica, desbloqueada);
+                    if(skinEscolhida != NULL) //NULL quando o jogador sai com Esc sem escolher
+                    {
+                        strcpy(skinPadrao, skinEscolhida);
+                    }
                 }
                 break;
 			//--------------------------------------------------------------------------------------

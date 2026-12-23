@@ -1,0 +1,9 @@
+# Build output
+*.exe
+*.o
+bin/
+obj/
+
+# Code::Blocks per-user files
+*.depend
+*.layout
