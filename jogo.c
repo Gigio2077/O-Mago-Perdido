@@ -103,6 +103,8 @@ void intro(int* musica)
         DrawText(Texto("Pressione qualquer tecla dos controles para sair", "Press any control key to continue"), 800 - (MeasureText(Texto("Pressione qualquer tecla dos controles para sair", "Press any control key to continue"), 50) / 2),800, 50, WHITE);
         EndDrawing();
     }
+    StopSound(falamaga); //Pular a cena corta a fala e a musica
+    StopMusicStream(musicaintro);
 }
 
 void atualiza_colidiveis(COLIDIVEIS** colidiveis, char tipo, BLOCO* bloco)
@@ -180,6 +182,8 @@ void ending(int *musica)
         DrawText(Texto("Pressione qualquer tecla dos controles para sair", "Press any control key to continue"), 800 - (MeasureText(Texto("Pressione qualquer tecla dos controles para sair", "Press any control key to continue"), 50) / 2),800, 50, WHITE);
         EndDrawing();
     }
+    StopSound(falamago); //Pular a cena corta a fala e a musica
+    StopMusicStream(musicafinal);
 }
 
 //Função chamada uma única vez, lê o mapa.txt e assinala nas estruturas correspondentes
